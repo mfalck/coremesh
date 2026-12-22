@@ -1,0 +1,21 @@
+# Changelog
+
+## Unreleased
+
+### Added
+
+- The first version, taken from RiskMesh 1.1, where every part has been in use: errors, private files,
+  strict JSON, address checks, the audit chain and its anchoring, HTTP hardening and the OpenID Connect
+  client. What changed on the way:
+  - The OpenID Connect client takes an `OidcConfig` instead of RiskMesh's settings, and returns an
+    `Identity` without a role. Roles are the application's.
+  - The host check, the guess limiter and the anchoring take the application's own texts and name
+    (`wrong_host`, `scope`, `app`) instead of RiskMesh's.
+  - `verify_chain` checks a chain of any application's entries.
+- Written for ContractMesh and AssuranceMesh, used by both:
+  - `coremesh.sql`: the audit chain as a SQL table, written in the same flush as the change, with
+    `DefaultsFirst`, `keep_history` (records that are never changed or deleted) and `open_database`.
+  - `coremesh.authorization`: ordered roles, `Roles.needs` to mark each route, deny by default, API tokens.
+  - `coremesh.caller`: who makes a request, for whom and why, per request.
+  - `coremesh.values`, `coremesh.export` (CSV safe from formulas), `coremesh.urls.without_password`.
+  - `coremesh.http.correlation`: a correlation id on every request, or the trace id of a `traceparent`.

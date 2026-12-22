@@ -1,0 +1,269 @@
+# The Mesh applications: architecture
+
+Status: proposed, version 0.1.
+
+Three applications and one shared library:
+
+| Part | Kind | Owns |
+|---|---|---|
+| **RiskMesh** | application | risks, scenarios, threats, drivers, correlations, the risk calculation, appetite, closed periods, decision support, insurance, KRIs, incidents and losses |
+| **ContractMesh** | application | projects, contracts and their documents, requirements and their versions, interpretations and applicability, requirement-to-control mappings, compliance assessments, gaps, remediation activities and milestones; the parties: suppliers, customers, the services delivered and the agreements between them |
+| **AssuranceMesh** | application | control definitions and their versions, control implementations, control assessments (design, implementation, operating effectiveness), control tests, findings, assurance reports (ISAE 3402/3000, SOC) and evidence references |
+| **CoreMesh** | library | technical building blocks without domain logic: HTTP hardening, OpenID Connect sign-in, the hash-chained audit log and its anchoring, private files, shared error types |
+
+Each application has its own repository, database, users, configuration and release. They call each
+other's REST APIs. None of them needs another to be running: an application that is down only means
+that the others work with the last data they fetched from it.
+
+## 1. Principles
+
+1. **One owner per fact.** Every piece of information has exactly one authoritative application. Others
+   keep a *copy* with the time they fetched it, and never change it.
+2. **Each application decides in its own domain.** AssuranceMesh says whether a control works; only
+   RiskMesh says what that means for a risk. ContractMesh says whether a requirement is met; it never
+   assigns a risk reduction. Nothing is concluded automatically across a boundary: a changed control
+   assessment can *flag* a compliance assessment or a risk for review, never change it.
+3. **No running shared service.** CoreMesh is an ordinary Python package each application installs. There
+   is no central database, broker or identity store of our own.
+4. **Works alone.** Every application can be installed and used without the others. Integration is
+   switched on by configuration.
+5. **Small and boring.** Python, FastAPI, SQLAlchemy, SQLite or PostgreSQL, the same tooling as RiskMesh.
+   No message queues, no microservices inside an application.
+
+## 2. Who owns what
+
+### 2.1 What moves out of RiskMesh
+
+| Today in RiskMesh | Moves to | What RiskMesh keeps |
+|---|---|---|
+| `Control` (definition, status, cost, type) | AssuranceMesh: definition, implementation, status | The control's **effect** on each risk (frequency and impact reduction, driver reduction), its cost and lifetime for decisions, keyed by the AssuranceMesh control id |
+| `ControlEvent` (test results, failures) | AssuranceMesh: control tests | The failure rate it calculates from the fetched test results |
+| `Finding` | AssuranceMesh | A copy, brought up to date by `riskmesh sync` |
+| `AssuranceReport`, deviations, CUECs | AssuranceMesh | A copy of what AssuranceMesh records; what RiskMesh adds for its own analysis (SOC 2 criteria, the subservice suppliers it knows, the bridge letter, the tested controls read from the PDF) |
+| `ApplicabilityDecision`, framework catalogue, SoA | AssuranceMesh (controls) and ContractMesh (requirements) | Nothing |
+| `Supplier` (tier, contract dates, LEI, company number, exit plan, data locations, subcontractors) | ContractMesh | The supplier's **modelling** parameters, keyed by the ContractMesh supplier id |
+| `Customer` (sector, regulations, penalties, caps, DORA role) | ContractMesh | The customer's own loss per outage hour, an estimate |
+| `Service` (who delivers it, criticality, suppliers, RTO and RPO, data locations, ICT service type) | ContractMesh | The service's modelling parameters: redundancy groups, failover time and failure chance, outage cost per hour, impact tolerance, keyed by the ContractMesh service id |
+
+The rule behind the split: **facts agreed with someone else** (a contract, a penalty, a supplier's
+certificate, an exit plan) belong to ContractMesh; **facts about whether a control works** belong to
+AssuranceMesh; **estimates and parameters of the risk model** stay in RiskMesh.
+
+Nothing moves until the receiving application exists and RiskMesh can read the data back from it. Until then
+RiskMesh works as today. The move itself is one import per application, run on a copy first (section 6).
+
+How RiskMesh holds what it no longer owns: it keeps a **copy**, with the same ids, which `riskmesh sync` brings
+up to date. Its models, reports and desktop work on that copy as before, so RiskMesh keeps working when the
+others are down, with figures as of the last sync. What the other application owns can then only be changed by
+the sync: an edit, a new record or a deletion of it in RiskMesh is refused with where to make it. What RiskMesh
+models stays its own and is edited as before. A restore or an import of a RiskMesh export brings back the copy
+as it was; a sandbox may try changes to anything, and is never synced.
+
+### 2.2 Who depends on whom
+
+```text
+        ContractMesh ─────────────► AssuranceMesh
+          │   ▲                         ▲
+ analysis │   │ parties, services       │ control status, tests, findings
+ requests ▼   │                         │
+          RiskMesh ─────────────────────┘
+```
+
+- **AssuranceMesh depends on nobody.** It can be used without contracts or risks. A finding or report
+  may name a supplier or a service as an *external reference* (application + id + display name), which it
+  stores without checking.
+- **ContractMesh** reads controls and their latest assessments from AssuranceMesh for its mappings and
+  compliance assessments, and asks RiskMesh for risk analyses.
+- **RiskMesh** reads parties and services from ContractMesh and control status from AssuranceMesh, and
+  answers ContractMesh's analysis requests.
+
+The arrow from ContractMesh to RiskMesh and back is not a cycle in code: each application only knows the
+other's published API, through an adapter.
+
+## 3. The integration contract
+
+### 3.1 Identifiers
+
+- Every entity that another application may refer to has a **stable id**: a UUID string, never reused,
+  never a database row number. RiskMesh already uses UUIDs for its entities.
+- A reference across applications is an object, not a bare id:
+
+  ```json
+  {"app": "assurancemesh", "type": "control", "id": "4f9c…", "label": "Multi-factor authentication"}
+  ```
+
+  `label` is the display name when the reference was made, so a list can be read when the other
+  application is down. It is never used to look anything up.
+- An application may also give an entity a human **key** (e.g. `CTL-017`, `REQ-4.2.1`). Keys can be
+  changed; ids cannot.
+
+### 3.2 Versioned, read-mostly APIs
+
+- New applications serve `/api/v1/...`. Breaking changes get `/api/v2/...`; the old version is kept for
+  at least one minor release.
+- RiskMesh keeps `/api/...` and adds the endpoints the others need under `/api/integration/v1/...`, so the
+  integration set is small, documented and can be tested on its own.
+- Integration is **pull**: the consumer fetches when it needs data, and on a schedule. No callbacks in
+  0.1, so an application never needs to be reachable from the others.
+- Lists support `?changed_since=<timestamp>` so a consumer can fetch only what changed.
+- Every response with data from the owner carries `updated_at` and the owner's `version` of the entity.
+
+### 3.3 The calls
+
+| Consumer | Call | Owner | Purpose |
+|---|---|---|---|
+| RiskMesh | `GET /api/v1/suppliers`, `/services`, `/customers`, `/agreements` | ContractMesh | the parties and services the risk model uses |
+| RiskMesh | `GET /api/v1/controls`, `/controls/{id}` | AssuranceMesh | controls with their versions, implementations and tests, from which RiskMesh calculates a failure rate itself |
+| RiskMesh | `GET /api/v1/findings`, `/reports` | AssuranceMesh | findings, and assurance reports on suppliers |
+| ContractMesh | `GET /api/v1/controls/{id}/status`, `/controls/status?changed_since=` | AssuranceMesh | the latest conclusion per dimension, failed tests since, open findings |
+| ContractMesh | `POST /api/simulations` | RiskMesh | an analysis of named risks; the answer names the run, the engine, the version and when it was calculated |
+| ContractMesh | `GET /api/runs/{id}`, `/api/risks/{id}` | RiskMesh | a run again, and a risk's current state, for a reference on a gap |
+
+ContractMesh uses RiskMesh's existing API, which already gives what the specification asks for (figures with the
+method, version and run). A separate `/api/integration/v1` for analysis requests listed for the analyst is left
+until it is needed: ContractMesh keeps each request, prepared or sent, with its result or why it failed.
+
+An analysis request in RiskMesh is **only a request**: it is listed for the risk analyst, and the result
+is a normal RiskMesh run, reproducible and recorded in its audit log. RiskMesh never changes an
+estimate, a control effect or a risk acceptance because of a request. ContractMesh stores the result as
+a snapshot with the method, version and run id (RM-005 to RM-007), and can prepare a request without
+sending it (RM-009).
+
+### 3.4 Signing in between applications
+
+- Each application has its own users. A person signs in to each with the same identity provider
+  (OpenID Connect, e.g. Entra ID or Keycloak), through CoreMesh's OIDC client, so the identity
+  (`issuer` + `subject`) is the same everywhere. Roles and permissions are given in each application.
+- An application calling another uses an **API token of a service user** in the called application,
+  with the least role that is enough (a viewer for reading; RiskMesh's `analysis-requester` for
+  requests). The token is given in an environment variable (`CONTRACTMESH_RISKMESH_TOKEN`, etc.),
+  never in a configuration file or on the command line.
+- The called application records the service user in its audit log, and the person behind the call
+  when the caller sends it (`X-On-Behalf-Of: <issuer>|<subject>`). That header is a statement, recorded
+  as such; it never grants anything.
+- Calls between applications use https, except to the same computer.
+
+### 3.5 Tracing a call
+
+Each request gets a correlation id (W3C `traceparent` if the caller sends one, else a new one), which
+is logged and stored in the audit entries the request writes, and passed on to the next application.
+
+### 3.6 When another application is down
+
+- The consumer keeps the last copy it fetched, with the time, and **says** how old it is wherever it is
+  shown or used. A closed period in RiskMesh freezes the copy it used, as it freezes everything else.
+- A failed call is never treated as "no data": no supplier, no test or no finding is not concluded from
+  a timeout.
+- No application blocks its own writes because another is down.
+
+## 4. CoreMesh
+
+| Module | Contents | Comes from | Needs |
+|---|---|---|---|
+| `coremesh.errors` | the error types every application maps to HTTP codes | `riskmesh/domain/errors.py` | standard library |
+| `coremesh.files` | private files (owner-only on Linux and Windows), strict JSON, atomic writes | `riskmesh/private_files.py`, `domain/files.py`, `domain/jsonfile.py` | standard library |
+| `coremesh.http` | security headers, host check against DNS rebinding, body size limit, failed-attempt limiter, origin and URL checks | `riskmesh/presentation/headers.py`, `host_check.py`, `body_limit.py`, `attempts.py`, parts of `config.py` | `coremesh[http]`: starlette |
+| `coremesh.oidc` | the OpenID Connect client (code flow with PKCE, token validation, issuer checks), returning an `Identity` without roles | `riskmesh/presentation/oidc.py` | `coremesh[oidc]`: httpx, PyJWT |
+| `coremesh.audit` | canonical JSON, the hash chain, verifying a chain, the `AuditStore` protocol | general half of `riskmesh/domain/audit.py` | standard library |
+| `coremesh.anchoring` | signing the chain head (Ed25519 and ML-DSA) and RFC 3161 time stamps | `riskmesh/domain/anchoring.py` | `coremesh[anchors]`: cryptography, asn1crypto, httpx |
+| `coremesh.sql` | the audit chain as a SQL table, written by the session's flush; records kept as history; opening a database | written for ContractMesh and AssuranceMesh | `coremesh[sql]`: SQLAlchemy |
+| `coremesh.authorization` | named roles in order, marking each route with the role it needs (deny by default), API tokens and their hashes | written for ContractMesh and AssuranceMesh | standard library |
+| `coremesh.caller` | who makes the request, for whom and why, held for the request only | same | standard library |
+| `coremesh.values` | checked vocabularies, dates and references to another application's records | same | standard library |
+| `coremesh.export` | CSV that a spreadsheet does not run as formulas | same | standard library |
+| `coremesh.http.correlation` | a correlation id on every request and answer, taken from the caller when valid | same | `coremesh[http]` |
+
+Not in CoreMesh:
+- **Users and what each role may do**: each application owns its users and decides which role each of its
+  actions needs. CoreMesh only orders the roles and refuses an action whose role was not stated.
+- **Configuration**: each application has its own keys. CoreMesh reads no files and no environment
+  variables; the application passes values in.
+- **Storage**: each application owns its tables and transactions. CoreMesh's `AuditStore` is a protocol
+  the application implements, called inside its own transaction, so a change and its audit entry are
+  saved together or not at all.
+
+Rules:
+- CoreMesh never imports an application, and its modules import only `errors` and `files`.
+- Its core needs only the standard library; the rest are extras.
+- It keeps the hash formats RiskMesh's existing audit chains use, so every chain written before still
+  verifies. A new field (the correlation id) gets a new hash version.
+
+### 4.1 Distribution
+
+RiskMesh installs its dependencies with `pip --require-hashes`, which cannot check a git address. CoreMesh
+is therefore released as a wheel on its GitHub release, and each application pins its URL and SHA-256
+in its locked requirements. While the applications are being built, they install CoreMesh from the local
+folder.
+
+Semantic versioning. In 0.x a breaking change is named in the changelog, and the applications pin the
+minor version (`coremesh>=0.1,<0.2`), so they can upgrade one at a time.
+
+## 5. Each application
+
+| | RiskMesh | ContractMesh | AssuranceMesh |
+|---|---|---|---|
+| Language | Python 3.10+ | Python 3.10+ | Python 3.10+ |
+| API | FastAPI | FastAPI | FastAPI |
+| Storage | memory, JSON, SQLite, PostgreSQL, Neo4j | SQLite, PostgreSQL (SQLAlchemy) | SQLite, PostgreSQL (SQLAlchemy) |
+| Clients | desktop (PySide6), CLI, API | CLI and API in 0.1; desktop later | CLI and API in 0.1; desktop later |
+| History | audit log with before and after | every assessed record is versioned: a new assessment is a new row, never an update; plus the audit log | same |
+
+ContractMesh and AssuranceMesh use SQL only, because their history and references are relational and
+the extra backends cost more than they give.
+
+## 6. Order of work
+
+1. This document.
+2. Extract CoreMesh from RiskMesh, and switch RiskMesh to it. RiskMesh's own tests show nothing broke.
+3. Harden sign-in, auditing and configuration checks, in CoreMesh where all three applications share them.
+4. ContractMesh 0.1 on CoreMesh: projects, contracts, requirements with versions and interpretations,
+   applicability, parties and services, mappings to AssuranceMesh controls, compliance assessments,
+   gaps, activities and milestones, the RiskMesh adapter (with a mock), a dashboard and CSV export.
+5. AssuranceMesh 0.1 on CoreMesh: control definitions with versions, implementations, assessments of
+   design, implementation and operating effectiveness, tests, findings, assurance reports and evidence.
+6. Move the data: RiskMesh gets read adapters for ContractMesh and AssuranceMesh; an export from
+   RiskMesh is imported into each; RiskMesh then reads those kinds from them, and its own copies of
+   them become read-only. Tried on a copy of the data first.
+
+### 6.1 Moving the data
+
+Every step is tried on copies first: a copy of RiskMesh's data, and new, empty ContractMesh and AssuranceMesh
+databases. Nothing is deleted in RiskMesh; it keeps every record with the same id.
+
+```powershell
+riskmesh export riskmesh-export.json
+contractmesh import-riskmesh riskmesh-export.json              # says what it would do; writes nothing
+contractmesh import-riskmesh riskmesh-export.json --apply
+assurancemesh import-riskmesh riskmesh-export.json --apply
+```
+
+The imports keep RiskMesh's ids, write their own audit log ("Moved from RiskMesh"), and can be run again
+without duplicates. AssuranceMesh concludes nothing on the imported controls: RiskMesh recorded whether a
+control was implemented, not whether its design or operation was effective, so every dimension starts not
+assessed. A finding accepted in RiskMesh without who decided and until when is named, to be completed.
+
+Then RiskMesh is told where they are (`[integration]` in its configuration, with a token of role viewer for
+each in `RISKMESH_CONTRACTMESH_TOKEN` and `RISKMESH_ASSURANCEMESH_TOKEN`), and `riskmesh sync` reads them back.
+On data just moved it changes nothing: a test runs the whole way with RiskMesh's demo data and checks exactly
+that. From then on suppliers, services, customers, controls, tests, findings and reports are changed in
+ContractMesh or AssuranceMesh, and RiskMesh refuses changes to them.
+
+## 7. Decisions
+
+| # | Decision | Alternatives considered |
+|---|---|---|
+| 1 | Three applications calling each other's APIs, plus a library | One application with modules (cheaper, but the parts cannot be used or released alone); CoreMesh as a running service (one outage stops all three) |
+| 2 | Suppliers, customers and services belong to ContractMesh; their model parameters stay in RiskMesh | All in RiskMesh (they drive the outage model), all in ContractMesh including the parameters (ContractMesh would hold risk-model estimates) |
+| 3 | Controls, tests, findings and assurance reports belong to AssuranceMesh; the effect of a control on a risk stays in RiskMesh | Effects in AssuranceMesh (it would then assign risk reductions, which the ContractMesh specification forbids for good reason) |
+| 4 | Pull with `changed_since`, no callbacks | Webhooks (every application must then be reachable from the others) |
+| 5 | Service-user API tokens between applications | OAuth client credentials at the identity provider (better later, but needs an identity provider to be useful at all) |
+| 6 | CoreMesh as a pinned wheel from its GitHub release | PyPI (publishing there is a separate decision); a git dependency (cannot be hash-checked) |
+| 7 | API and CLI first for ContractMesh and AssuranceMesh | Desktop from the start (much more work before anything can be used) |
+| 8 | RiskMesh keeps a synced copy of what it no longer owns, read-only for those fields | Reading the others on every calculation (RiskMesh stops when one of them is down, and a closed period could no longer be reproduced) |
+| 9 | Roles in CoreMesh as ordered names with a mark on each route; users and the role each action needs in each application | A permission model shared by all three (they have different actions) |
+
+## 8. Not decided yet
+
+- Audit retention: deleting from a hash chain breaks it, so it needs anchored segments. Not in 0.1.
+- When ContractMesh and AssuranceMesh get desktop clients.
+- Whether CoreMesh is published on PyPI.

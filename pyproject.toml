@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coremesh"
+version = "0.1.0"
+description = "Shared building blocks for the Mesh applications: HTTP hardening, OpenID Connect, a tamper-evident audit chain"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+http = ["starlette>=0.37"]
+oidc = ["httpx>=0.27", "PyJWT[crypto]>=2.8"]
+# cryptography 48: the first whose PyPI wheels have ML-DSA (hybrid anchor signatures; needs OpenSSL 3.5+)
+anchors = ["cryptography>=48", "asn1crypto>=1.5", "httpx>=0.27"]
+sql = ["sqlalchemy>=2.0"]
+all = ["coremesh[http,oidc,anchors,sql]"]
+dev = ["coremesh[all]", "pytest>=8.0", "ruff>=0.6", "mypy>=1.10"]
+
+[project.urls]
+Source = "https://github.com/mfalck/coremesh"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+coremesh = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+# pyflakes, pycodestyle errors, import order, bugbear, pyupgrade-lite, simplifications that matter
+select = ["F", "E", "W", "I", "B", "UP", "C4", "SIM", "RUF"]
+ignore = [
+    "E501",    # long lines: the formatter's call, not an error
+    "E731",    # small lambdas are fine
+    "B008",    # FastAPI's Depends() in defaults
+    "SIM108",  # ternaries are not always clearer
+    "RUF001", "RUF002", "RUF003",  # en dashes, arrows and x in texts are intended
+    "UP006", "UP007", "UP035", "UP045",  # keep typing.Dict/Optional (Python 3.10 baseline)
+    "RUF059", "RUF005", "RUF007", "RUF012", "RUF046", "C408", "C402", "SIM102", "B905",  # style, not defects
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011", "SIM117", "B017"]  # some backends raise driver-specific errors
+
+[tool.mypy]
+python_version = "3.10"
+packages = ["coremesh"]
+mypy_path = "src"
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = false
+

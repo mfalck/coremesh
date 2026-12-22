@@ -1,0 +1,63 @@
+# CoreMesh
+
+Shared building blocks for the Mesh applications ([RiskMesh](https://github.com/mfalck/riskmesh),
+ContractMesh, AssuranceMesh): the technical parts that every one of them needs and that must be
+right in all of them.
+
+CoreMesh is a library, not a service. Each application installs it, owns its own data, users,
+configuration and storage, and works without the others. CoreMesh knows nothing about risks,
+contracts or controls.
+
+| Module | What it does | Install |
+|---|---|---|
+| `coremesh.errors` | The error types an application maps to HTTP status codes | `coremesh` |
+| `coremesh.files` | Files only their owner may read (POSIX mode and Windows access lists), written whole or not at all; reading with a size limit | `coremesh` |
+| `coremesh.jsondata` | Reading a JSON data file with one meaning: no duplicate names, no NaN, no numbers too large, limited depth | `coremesh` |
+| `coremesh.urls` | Is an address safe to send secrets to; is a web origin well-formed | `coremesh` |
+| `coremesh.audit` | A tamper-evident audit chain: canonical JSON, hashes, checking a chain | `coremesh` |
+| `coremesh.anchoring` | Signing a chain head (Ed25519, or Ed25519 and ML-DSA-65 together) and RFC 3161 time stamps, so removing the newest entries shows | `coremesh[anchors]` |
+| `coremesh.http` | Security headers, refusing other hosts and web sites (DNS rebinding), a request size limit, a limit on password guesses | `coremesh[http]` |
+| `coremesh.oidc` | Single sign-on with OpenID Connect: authorization code with PKCE, a validated ID token, an identity without roles | `coremesh[oidc]` |
+| `coremesh.http.correlation` | A correlation id on every request and answer, so one call can be followed through all three applications | `coremesh[http]` |
+| `coremesh.authorization` | Roles in order; each route marked with the role it needs, and refused when none is marked; API tokens kept as hashes | `coremesh` |
+| `coremesh.caller` | Who makes the request, on whose behalf and why, for the request only | `coremesh` |
+| `coremesh.sql` | The audit chain as a SQL table, written in the same transaction as the change; records kept as history | `coremesh[sql]` |
+| `coremesh.values`, `coremesh.export` | Checked vocabularies, dates and references to another application; CSV that spreadsheets do not run as formulas | `coremesh` |
+
+The core needs only Python's standard library. Python 3.10 or newer.
+
+## Using it
+
+```python
+from coremesh import audit
+
+# inside the transaction that saves the change, so the change and its entry are saved together
+entry = {"seq": head.seq + 1, "action": "UPDATE", "entity_id": "4f9c…", "prev_hash": head.hash, ...}
+entry["hash"] = audit.record_hash(entry, HASHED_FIELDS)   # freeze HASHED_FIELDS once entries exist
+
+problems = audit.verify_chain(entries, lambda e: audit.record_hash(vars(e), HASHED_FIELDS))
+```
+
+```python
+from coremesh.oidc import OidcClient, OidcConfig, PendingLogin
+
+client = OidcClient(OidcConfig(issuer="https://login.microsoftonline.com/<tenant>/v2.0",
+                               client_id="...", redirect_uri="https://app.example.org/api/auth/oidc/callback",
+                               client_secret=secret_from_the_environment, cookie_name="myapp-login"))
+url, cookie = client.begin()                    # redirect there; set the cookie client.cookie
+claims = client.complete(code, PendingLogin.from_cookie(cookie, state))
+who = client.to_identity(claims)                # who.external_id is issuer|subject; roles are yours to give
+```
+
+An application that signs audit anchors names itself once and never changes the name afterwards
+(`anchoring.statement(..., app="myapp")`, `anchoring.pq_context("myapp")`): the name is part of every
+signature it makes.
+
+## Versions
+
+Semantic versioning. In 0.x a breaking change is named in the changelog; pin the minor version
+(`coremesh>=0.1,<0.2`). Each application can upgrade on its own.
+
+## Licence
+
+Apache-2.0.
