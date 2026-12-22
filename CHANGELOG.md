@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0 - 2026-12-22
+
 ### Added
 
 - The first version, taken from RiskMesh 1.1, where every part has been in use: errors, private files,
