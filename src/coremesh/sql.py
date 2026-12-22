@@ -19,7 +19,7 @@ import json
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
 
 from sqlalchemy import Column, Integer, MetaData, String, Table, Text, event, inspect, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, class_mapper
 
 from . import audit
 from .errors import ValidationError
@@ -191,8 +191,8 @@ class DefaultsFirst:
     """
 
     def __init__(self, **values: Any) -> None:
-        for column in inspect(type(self)).columns:
-            default = column.default
+        for column in class_mapper(type(self)).columns:
+            default: Any = column.default
             if column.key in values or default is None:
                 continue
             if getattr(default, "is_scalar", False):
