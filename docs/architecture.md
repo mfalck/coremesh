@@ -275,12 +275,9 @@ Not built:
 
 - Sign-in with an identity provider in ContractMesh and AssuranceMesh (3.4).
 - The correlation id and `X-On-Behalf-Of` in RiskMesh (3.4, 3.5), and showing when RiskMesh last synced (3.6).
-- **Reading files into AssuranceMesh.** RiskMesh reads assurance reports from PDF and auditors' findings lists from
-  Excel. With AssuranceMesh switched on RiskMesh refuses to store them, and AssuranceMesh takes them over its API only.
 - Control status with an analysis request: RiskMesh's API has no field for it, so ContractMesh keeps it on its side.
 
 Not decided:
 
 - Audit retention: deleting from a hash chain breaks it, so it needs anchored segments. Not in 0.1.
-- Whether AssuranceMesh gets a desktop client.
 - Whether CoreMesh is published on PyPI.
