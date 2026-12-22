@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Documentation
+
+- `docs/running-together.md`: how to set up RiskMesh, ContractMesh and AssuranceMesh together.
+- `docs/architecture.md` describes what is built, and lists what is not.
+
 ## 0.1.0 - 2026-12-22
 
 ### Added

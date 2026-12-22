@@ -1,12 +1,19 @@
 # CoreMesh
 
-Shared building blocks for the Mesh applications ([RiskMesh](https://github.com/mfalck/riskmesh),
-ContractMesh, AssuranceMesh): the technical parts that every one of them needs and that must be
-right in all of them.
+Shared building blocks for the Mesh applications: the technical parts that every one of them needs and
+that must be right in all of them.
+
+| Program | Answers | Owns |
+|---|---|---|
+| [ContractMesh](https://github.com/mfalck/contractmesh) | What have we agreed to do, and do we? | contracts, requirements, compliance, gaps, activities, suppliers, services, customers |
+| [AssuranceMesh](https://github.com/mfalck/assurancemesh) | Do the controls work? | controls, their implementations, tests, assessments, findings, assurance reports |
+| [RiskMesh](https://github.com/mfalck/riskmesh) | What can it cost us, and what is worth doing? | risks, estimates, a control's effect on a risk, the calculations |
+| **CoreMesh** (this library) | | nothing: it knows nothing about risks, contracts or controls |
 
 CoreMesh is a library, not a service. Each application installs it, owns its own data, users,
-configuration and storage, and works without the others. CoreMesh knows nothing about risks,
-contracts or controls.
+configuration and storage, and works without the others. How they divide the work is in
+[docs/architecture.md](docs/architecture.md); how to run them together is in
+[docs/running-together.md](docs/running-together.md).
 
 | Module | What it does | Install |
 |---|---|---|
@@ -18,7 +25,7 @@ contracts or controls.
 | `coremesh.anchoring` | Signing a chain head (Ed25519, or Ed25519 and ML-DSA-65 together) and RFC 3161 time stamps, so removing the newest entries shows | `coremesh[anchors]` |
 | `coremesh.http` | Security headers, refusing other hosts and web sites (DNS rebinding), a request size limit, a limit on password guesses | `coremesh[http]` |
 | `coremesh.oidc` | Single sign-on with OpenID Connect: authorization code with PKCE, a validated ID token, an identity without roles | `coremesh[oidc]` |
-| `coremesh.http.correlation` | A correlation id on every request and answer, so one call can be followed through all three applications | `coremesh[http]` |
+| `coremesh.http.correlation` | A correlation id on every request and answer, so a call can be followed from one application to the next (ContractMesh and AssuranceMesh) | `coremesh[http]` |
 | `coremesh.authorization` | Roles in order; each route marked with the role it needs, and refused when none is marked; API tokens kept as hashes | `coremesh` |
 | `coremesh.caller` | Who makes the request, on whose behalf and why, for the request only | `coremesh` |
 | `coremesh.sql` | The audit chain as a SQL table, written in the same transaction as the change; records kept as history | `coremesh[sql]` |
@@ -55,8 +62,9 @@ signature it makes.
 
 ## Versions
 
-Semantic versioning. In 0.x a breaking change is named in the changelog; pin the minor version
-(`coremesh>=0.1,<0.2`). Each application can upgrade on its own.
+Semantic versioning. In 0.x a breaking change is named in the changelog. CoreMesh is not on PyPI, where
+anyone could take the name: the applications install the wheel from its GitHub release, by address and
+SHA-256. Applications installed in the same Python environment must name the same file.
 
 ## Licence
 
