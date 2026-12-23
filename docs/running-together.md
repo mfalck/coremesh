@@ -126,3 +126,7 @@ ContractMesh and can be sent again.
 ## What is not joined up yet
 
 See [architecture.md, section 8](architecture.md#8-not-built-and-not-decided).
+
+## A case to practise on
+
+[examples/practice](../examples/practice/README.md) fills all three programs with one invented case.

@@ -1,0 +1,60 @@
+# Øvelse: en kunde under DORA, og drift hos underleverandører
+
+I er it-leverandør for pensionsselskabet Nordlys Pension, som er omfattet af DORA. Driften ligger hos Fjordby Drift,
+der igen bruger Klippe Backup. Alt er opdigtet, så du kan ændre og slette frit.
+
+Der er **ti ting galt med vilje**. Find dem, før du læser [facit](answers.da.md). Regn med en til to timer.
+
+## Kom i gang
+
+De tre programmer skal være installeret i samme Python. Lav eksemplet i en ny mappe:
+
+```powershell
+py examples/practice/make_practice.py D:\oevelse
+```
+
+Kommandoen skriver til sidst, hvordan du åbner de tre programmer. Brug et PowerShell-vindue til hvert. Vil du begynde
+forfra, så lav eksemplet igen i en ny mappe.
+
+| Program | Hvad det har |
+|---|---|
+| ContractMesh | Kundens krav (4.1–7.3) og de krav, I har stillet videre til Fjordby Drift (U-1.3–U-6.2) |
+| AssuranceMesh | Kontrollerne, testene, beviserne for hver måned, fundene og underleverandørens erklæring |
+| RiskMesh | Tre risici i kroner, leverandørerne, og det, der er hentet fra de to andre |
+
+## 1. Hvad skal du se på først? (ContractMesh)
+
+1. Åbn **Kræver handling**, og gå listerne igennem.
+2. Et krav står som opfyldt, men grundlaget er ændret. Hvilket, og hvad er der sket?
+3. To krav har ingen kontrol. Hvilke? Det ene mangler også en ansvarlig. Hvorfor kan det ikke vurderes endnu?
+
+## 2. Holder kravene hele vejen ned? (ContractMesh)
+
+1. Åbn krav 6.1, og læs fristen. Læs så U-5.1, som er det, underleverandøren har lovet jer.
+2. Kan I overholde kundens frist, hvis hændelsen sker hos underleverandøren?
+3. Sammenlign på samme måde 4.1 med U-2.1 og 5.2 med U-4.2. Er de i orden?
+
+## 3. Virker kontrollerne, og kan I vise det? (AssuranceMesh)
+
+1. Åbn **Kræver handling**. Hvilket fund er over sin frist?
+2. Åbn **Fund**. Hvilket fund har ingen ansvarlig?
+3. Åbn **Beviser**, og søg på `Lograpport`. Kontrollen er månedlig. Er der en rapport for hver måned?
+4. Find certifikatet under **Beviser**. Hvornår udløber det?
+
+## 4. Hvad viser erklæringen? (AssuranceMesh)
+
+1. Åbn **Erklæringer**, og læs ISAE 3402-erklæringen: konklusion, periode, undtagelser og det, der er holdt udenfor.
+2. Kan I bruge den som bevis for backup (krav 5.1)?
+3. Tryk **Gennemgå**, og skriv din konklusion. Hvad skal I selv gøre, for at erklæringen holder?
+
+## 5. Hvad betyder det i kroner? (RiskMesh)
+
+1. Åbn **Tredjeparter**. Hvad siger programmet om Fjordby Drift?
+2. Åbn **Risici**, og find de to, der kommer fra Fjordby Drift. Hvilken koster mest i et gennemsnitligt år?
+3. Kontrollen DRI-02 fejlede. Hvilken risiko virker den på, og bør skønnet ændres?
+
+## 6. Gør noget ved det
+
+1. Vurdér krav 5.1 igen i ContractMesh, nu hvor gendannelsen tog 11 timer.
+2. Giv F-02 en ansvarlig og F-01 en ny frist. Skriv hvorfor.
+3. Skriv tre linjer til din leder: det vigtigste problem, hvad det kan koste, og hvad du foreslår.

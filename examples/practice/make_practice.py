@@ -1,0 +1,383 @@
+"""
+Fills ContractMesh, AssuranceMesh and RiskMesh with one invented case to practise on (the data is in Danish):
+a pension company under DORA, its IT supplier (you), and the two subcontractors that run the operation.
+
+    py examples/practice/make_practice.py D:\\practice
+
+Needs the three programs installed in the same Python. Writes only to the folder given, which must be new or empty.
+Everything in it is invented: names, companies, contracts and amounts. Dates are counted from the day it is run.
+Ten things are wrong on purpose; exercise.da.md asks for them, and answers.da.md has them.
+"""
+
+import datetime as dt
+import os
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+TODAY = dt.date.today()
+ME = "Mig"
+ISO, DORA = ("ISO/IEC 27001", "2022"), ("DORA", "2022/2554")
+
+
+def day(offset: int) -> dt.date:
+    return TODAY + dt.timedelta(days=offset)
+
+
+def month(back: int) -> "tuple[dt.date, dt.date]":
+    """The first and last day of the month `back` months ago (1: last month)."""
+    y, m = divmod(TODAY.year * 12 + TODAY.month - 1 - back, 12)
+    first = dt.date(y, m + 1, 1)
+    return first, (first + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1)
+
+
+def refs(iso: List[str], dora: List[str]) -> List[Dict[str, str]]:
+    return ([{"framework": ISO[0], "version": ISO[1], "ref": r} for r in iso]
+            + [{"framework": DORA[0], "version": DORA[1], "ref": r} for r in dora])
+
+
+# number, title, wording, category, priority, owner, days after commencement, the subcontractors' term (or None)
+REQUIREMENTS: List[Any] = [
+    ("4.1", "Drift og placering af data", "Leverandøren oplyser, hvor ydelserne drives, og hvor data opbevares, og "
+     "varsler ændringer 60 dage før.", "DORA art. 30, stk. 2", "HIGH", "Kontraktansvarlig", None, "U-2.1"),
+    ("4.2", "Brug af underleverandører", "Leverandøren hæfter for sine underleverandører og sikrer, at kravene i dette "
+     "bilag også gælder for dem.", "DORA art. 30, stk. 2", "HIGH", "Kontraktansvarlig", None, "U-1.3"),
+    ("5.1", "Daglig backup", "Kundens data sikkerhedskopieres hver dag. Gendannelse testes mindst hvert kvartal, og "
+     "resultatet dokumenteres.", "Drift", "CRITICAL", "Driftsansvarlig", 30, "U-4.1"),
+    ("5.2", "Rettelse af sårbarheder", "Kritiske sårbarheder rettes inden 14 dage og høje inden 30 dage.", "Drift",
+     "CRITICAL", "Driftsansvarlig", None, "U-4.2"),
+    ("5.3", "Gennemgang af logge", "Sikkerhedslogge gennemgås løbende, og gennemgangen dokumenteres hver måned.",
+     "Drift", "HIGH", "Driftsansvarlig", None, "U-4.3"),
+    ("5.4", "Privilegerede adgange", "Privilegerede adgange er personlige, tidsbegrænsede og beskyttet med "
+     "multifaktor.", "Adgang", "CRITICAL", "Sikkerhedsansvarlig", None, "U-4.4"),
+    ("5.5", "Gennemgang af adgange", "Alle adgange til kundens systemer gennemgås mindst hvert halve år.", "Adgang",
+     "HIGH", "Sikkerhedsansvarlig", None, "U-4.5"),
+    ("5.6", "Ændringer", "Ændringer i produktion er godkendt og testet, før de sættes i drift.", "Drift", "MEDIUM",
+     "Driftsansvarlig", None, "U-4.6"),
+    ("6.1", "Underretning om hændelser", "Leverandøren underretter kunden om alvorlige it-hændelser senest 4 timer "
+     "efter, at de er opdaget.", "DORA art. 30, stk. 3", "CRITICAL", "Sikkerhedsansvarlig", None, "U-5.1"),
+    ("6.2", "Beredskab", "Beredskabsplaner testes mindst én gang om året sammen med de underleverandører, der har "
+     "betydning for ydelsen.", "DORA art. 30, stk. 3", "HIGH", "Driftsansvarlig", 180, "U-5.2"),
+    ("6.3", "Trusselsbaseret penetrationstest", "Leverandøren deltager i kundens trusselsbaserede penetrationstest "
+     "(TLPT), når kunden er omfattet af den.", "DORA art. 30, stk. 3", "MEDIUM", None, None, None),
+    ("7.1", "Ret til revision", "Kunden, dens revisor og myndighederne har ret til adgang, inspektion og revision, også "
+     "hos underleverandører.", "DORA art. 30, stk. 3", "HIGH", "Kontraktansvarlig", None, "U-6.1"),
+    ("7.2", "Årlig erklæring", "Leverandøren afleverer hvert år en revisorerklæring, der dækker de ydelser, kunden "
+     "bruger.", "Dokumentation", "HIGH", "Sikkerhedsansvarlig", None, "U-6.2"),
+    ("7.3", "Exitplan", "Leverandøren har en testet exitplan, så kunden kan flytte ydelserne uden afbrydelse.",
+     "DORA art. 30, stk. 3", "HIGH", "Kontraktansvarlig", 365, None),
+]
+
+SUB_TERMS = {
+    "U-1.3": ("Videreførte krav", "Underleverandøren overholder kravene i dette bilag og stiller dem til egne "
+              "underleverandører."),
+    "U-2.1": ("Driftssteder", "Drift og data ligger i Danmark. Ændringer varsles 90 dage før."),
+    "U-4.1": ("Backup", "Daglig backup. Gendannelsestest hvert kvartal med rapport til leverandøren."),
+    "U-4.2": ("Sårbarheder", "Kritiske rettes inden 14 dage og høje inden 30 dage. Status rapporteres hver måned."),
+    "U-4.3": ("Logge", "Logge gennemgås hver dag. Rapport afleveres hver måned."),
+    "U-4.4": ("Privilegerede adgange", "Personlige, tidsbegrænsede og med multifaktor."),
+    "U-4.5": ("Gennemgang af adgange", "Gennemgang hvert halve år."),
+    "U-4.6": ("Ændringer", "Godkendelse og test før produktion."),
+    "U-5.1": ("Underretning", "Underleverandøren underretter leverandøren om alvorlige hændelser inden 24 timer."),
+    "U-5.2": ("Beredskab", "Deltager i en årlig fælles test."),
+    "U-6.1": ("Revision", "Leverandøren, dens kunder og myndigheder har ret til revision."),
+    "U-6.2": ("Erklæring", "Årlig ISAE 3402 type 2."),
+}
+
+# key, title, what is done, kind, frequency, owner, ISO 27001 references, requirements, run by the subcontractor
+CONTROLS: List[Any] = [
+    ("DRI-01", "Daglig backup", "Backup af alle kundesystemer hver nat. Fejlede job følges op samme dag.",
+     "CORRECTIVE", "DAILY", "Driftsansvarlig", ["A.8.13"], ["5.1"], True),
+    ("DRI-02", "Test af gendannelse", "Hvert kvartal gendannes et tilfældigt system, og tid og resultat noteres.",
+     "DETECTIVE", "QUARTERLY", "Driftsansvarlig", ["A.8.13", "A.5.30"], ["5.1"], True),
+    ("DRI-03", "Rettelse af sårbarheder", "Ugentlig scanning. Kritiske rettes inden 14 dage, høje inden 30 dage.",
+     "PREVENTIVE", "WEEKLY", "Driftsansvarlig", ["A.8.8"], ["5.2"], True),
+    ("DRI-04", "Månedlig lograpport", "Underleverandøren gennemgår logge hver dag og sender en rapport hver måned. Vi "
+     "læser den og følger op.", "DETECTIVE", "MONTHLY", "Sikkerhedsansvarlig", ["A.8.15", "A.8.16"], ["5.3"], True),
+    ("DRI-05", "Ændringsstyring", "Ændringer godkendes i det ugentlige møde og testes før produktion.", "PREVENTIVE",
+     "WEEKLY", "Driftsansvarlig", ["A.8.32"], ["5.6"], True),
+    ("ADG-01", "Privilegeret adgang", "Administratorer logger på med personlig konto, multifaktor og tidsbegrænsning.",
+     "PREVENTIVE", "CONTINUOUS", "Sikkerhedsansvarlig", ["A.8.2", "A.8.5"], ["5.4"], True),
+    ("ADG-02", "Halvårlig gennemgang af adgange", "Systemejeren bekræfter alle adgange. Overflødige fjernes inden 5 "
+     "arbejdsdage.", "DETECTIVE", "AD_HOC", "Sikkerhedsansvarlig", ["A.5.18"], ["5.5"], True),
+    ("HAE-01", "Underretning om hændelser", "Vagten vurderer hændelsen og underretter kunden efter en fast liste.",
+     "CORRECTIVE", "CONTINUOUS", "Sikkerhedsansvarlig", ["A.5.24", "A.5.26"], ["6.1"], False),
+    ("BER-01", "Årlig beredskabstest", "Fælles test med underleverandørerne ud fra et realistisk scenarie.",
+     "DETECTIVE", "YEARLY", "Driftsansvarlig", ["A.5.29", "A.5.30"], ["6.2"], False),
+    ("LEV-01", "Kvartalsvis opfølgning på underleverandører", "Møde med hver underleverandør om driftsrapporter, "
+     "afvigelser og ændringer. Referatet arkiveres.", "DETECTIVE", "QUARTERLY", "Kontraktansvarlig",
+     ["A.5.19", "A.5.22"], ["4.1", "4.2", "7.1"], False),
+    ("LEV-02", "Gennemgang af erklæringer", "Underleverandørernes erklæringer læses: omfang, periode, undtagelser og de "
+     "kontroller, vi selv skal have.", "DETECTIVE", "YEARLY", "Sikkerhedsansvarlig", ["A.5.22"], ["7.2"], False),
+]
+
+
+def _app_ref(app: str, kind: str, obj: Any, label: str) -> Dict[str, str]:
+    return {"app": app, "type": kind, "id": obj.id, "label": label}
+
+
+def fill_contracts(cm: Any) -> Dict[str, Any]:
+    """The parties, the two layers of contracts, and the requirements with their flow-down."""
+    from contractmesh.models import Agreement, Customer, Service, Supplier
+    out: Dict[str, Any] = {}
+    out["project"] = p = cm.create_project("OEV", "Øvelse: Nordlys Pension", commencement_date=day(-240))
+    backup = cm.create_party(Supplier, name="Klippe Backup (opdigtet)", tier="IMPORTANT", country="Danmark",
+                             data_locations=["Danmark"], contract_start=day(-700), contract_end=day(400),
+                             next_review=day(60), owner="Kontraktansvarlig")
+    ops = cm.create_party(Supplier, name="Fjordby Drift (opdigtet)", tier="CRITICAL", country="Danmark",
+                          data_locations=["Danmark"], subcontractor_ids=[backup.id], processes_personal_data=True,
+                          certifications=["ISO/IEC 27001"], contract_start=day(-700), contract_end=day(400),
+                          next_review=day(-20), owner="Kontraktansvarlig", exit_plan=False)
+    customer = cm.create_party(Customer, name="Nordlys Pension (opdigtet)", sector="Pension",
+                               regulations=["DORA", "GDPR"], critical_function=True, account_owner="Kontraktansvarlig")
+    payout = cm.create_party(Service, name="Pensionsudbetaling", criticality="CRITICAL", supplier_ids=[ops.id],
+                             rto_hours=4, rpo_hours=1, description="Beregner og udbetaler pension",
+                             delivered_by="Kundedrift", owner="Driftsansvarlig", data_locations=["Danmark"])
+    portal = cm.create_party(Service, name="Medlemsportal", criticality="HIGH", supplier_ids=[ops.id], rto_hours=8,
+                             rpo_hours=4, description="Medlemmernes adgang til deres pension",
+                             delivered_by="Kundedrift", owner="Driftsansvarlig", data_locations=["Danmark"])
+    main = cm.create_contract("OEV", "K-1", "Driftsaftale med Nordlys Pension", customer_id=customer.id,
+                              status="ACTIVE", effective_date=day(-240), expiration_date=day(1200))
+    under = cm.create_contract("OEV", "U-1", "Underleverandøraftale med Fjordby Drift", supplier_id=ops.id,
+                               status="ACTIVE", effective_date=day(-700), expiration_date=day(400))
+    cm.create_party(Agreement, customer_id=customer.id, contract_id=main.id, service_ids=[payout.id, portal.id],
+                    contract_value=9_000_000, notification_hours=4, audit_rights=True, exit_support=True,
+                    penalty_per_hour=25_000, penalty_grace_hours=4, penalty_cap=500_000, penalty_annual_cap=1_500_000)
+    versions = {}
+    for contract, title in ((main, "Bilag 7: Informationssikkerhed"), (under, "Bilag 3: Sikkerhed i driften")):
+        doc = cm.add_document(contract.id, title, number=title.split(":")[0])
+        versions[contract.id] = cm.add_document_version(doc.id, "1.0", issued=contract.effective_date,
+                                                        location="Kontraktarkivet").id
+    subs = {key: cm.create_requirement("OEV", key, title, text, contract_id=under.id, source_section=key[2:],
+                                       source_version_id=versions[under.id], source_reference="Bilag 3",
+                                       supplier_ids=[ops.id], owner="Kontraktansvarlig", category="Videreført krav")
+            for key, (title, text) in SUB_TERMS.items()}
+    reqs = {}
+    for key, title, text, category, priority, owner, days, sub in REQUIREMENTS:
+        r = cm.create_requirement("OEV", key, title, text, contract_id=main.id, source_section=key, category=category,
+                                  source_version_id=versions[main.id], source_reference="Bilag 7", priority=priority,
+                                  owner=owner, deadline_days=days, service_ids=[payout.id, portal.id])
+        reqs[key] = r
+        if sub:
+            cm.link_requirements(r.id, subs[sub].id, "DEPENDS_ON")
+        if key == "6.3":
+            cm.decide_applicability(r.id, "PENDING_CLARIFICATION", ME, "Er kunden udpeget til TLPT?")
+            cm.add_note(r.id, "Er kunden udpeget til trusselsbaseret penetrationstest?", kind="QUESTION")
+        else:
+            cm.decide_applicability(r.id, "APPLICABLE", ME, "Gælder for begge services")
+    for r in subs.values():
+        cm.decide_applicability(r.id, "APPLICABLE", ME, "Gælder for driften hos underleverandøren")
+    out.update(project=p, ops=ops, backup=backup, payout=payout, portal=portal, requirements=reqs, subs=subs)
+    return out
+
+
+def fill_controls(am: Any, c: Dict[str, Any]) -> Dict[str, Any]:
+    """The controls, the proof that they ran, the subcontractors' reports and the findings."""
+    supplier = _app_ref("contractmesh", "supplier", c["ops"], c["ops"].name)
+    controls, places, last = {}, {}, {}
+    for key, title, text, kind, frequency, owner, iso, _, outside in CONTROLS:
+        dora = {"HAE-01": ["30(3)(b)"], "BER-01": ["30(3)(c)"], "LEV-01": ["30(2)(a)", "30(3)(e)"]}.get(key, [])
+        x = controls[key] = am.create_control(key, title, text, kind=kind, frequency=frequency, owner=owner,
+                                              framework_refs=refs(iso, dora))
+        places[key] = am.add_implementation(
+            x.id, "Driften hos Fjordby Drift" if outside else "Hos os", state="IMPLEMENTED", implemented_on=day(-230),
+            environment="Produktion", supplier=supplier if outside else None, owner=owner,
+            operator="Fjordby Drift" if outside else owner)
+        am.assess(x.id, "DESIGN", "EFFECTIVE", "Beskrivelsen dækker kravet", ME, assessed_on=day(-200))
+        am.assess(x.id, "IMPLEMENTATION", "EFFECTIVE", "Set i drift ved gennemgang", ME, assessed_on=day(-190))
+
+    def proof(key: str, title: str, back: int, **more: Any) -> Any:
+        start, end = month(back)
+        return am.register_evidence(f"{title} {start:%Y-%m}", f"Sagsarkivet/{key}/{start:%Y-%m}", source="Fjordby Drift",
+                                    period_start=start, period_end=end, control_ids=[controls[key].id], **more)
+
+    def tested(key: str, back: int, result: str = "PASSED", sample: int = 5, exceptions: int = 0, text: str = "",
+               evidence: Any = ()) -> Any:
+        start, end = month(back)
+        t = am.record_test(controls[key].id, "INSPECTION", result, ME, implementation_id=places[key].id,
+                           performed_on=min(end + dt.timedelta(days=5), TODAY), sample_size=sample, population=30,
+                           exceptions=exceptions, period_start=start, period_end=end, description=text,
+                           evidence_ids=[e.id for e in evidence])
+        last[key] = t
+        return t
+
+    def works(key: str, tests: List[Any], conclusion: str = "EFFECTIVE", why: str = "Bygger på de nævnte tests",
+              on: Optional[dt.date] = None) -> None:
+        am.assess(controls[key].id, "OPERATING_EFFECTIVENESS", conclusion, why, ME, test_ids=[t.id for t in tests],
+                  assessed_on=on or max(t.performed_on for t in tests), review_by=day(120))
+
+    # what is documented as it should be
+    for key, title in (("DRI-01", "Backuprapport"), ("DRI-05", "Ændringsreferater")):
+        works(key, [tested(key, b, evidence=[proof(key, title, b)]) for b in (3, 2, 1)])
+    works("BER-01", [tested("BER-01", 5, sample=1, text="Scenarie: driftscentret er nede i 12 timer")])
+    works("LEV-01", [tested("LEV-01", b, sample=1) for b in (6, 3)])
+    # the log reports: one month is missing
+    logs = [proof("DRI-04", "Lograpport", b) for b in (4, 3, 1)]
+    works("DRI-04", [tested("DRI-04", 3, sample=2, text="Rapporterne for to måneder læst", evidence=logs[:2])])
+    # patching: works in part, and one finding is late
+    late = tested("DRI-03", 2, "PASSED_WITH_EXCEPTIONS", 20, 3, "3 af 20 høje sårbarheder rettet efter fristen")
+    works("DRI-03", [late], "PARTIALLY_EFFECTIVE", "Kritiske rettes til tiden, høje gør ikke altid")
+    # the subcontractor's certificate runs out, and its report leaves the backup supplier out
+    certificate = am.register_evidence("ISO/IEC 27001-certifikat, Fjordby Drift", "Leverandørarkivet/certifikat",
+                                       source="Fjordby Drift", expires=day(20), control_ids=[controls["LEV-02"].id])
+    report = am.register_report(
+        "ISAE 3402 type 2, Fjordby Drift", "ISAE_3402", "Leverandørarkivet/isae3402", report_type="TYPE_2",
+        issuer="Revisionsfirmaet Fyrtårn (opdigtet)", subject=supplier, opinion="QUALIFIED",
+        period_start=day(-480), period_end=day(-115), issued=day(-70), scope="Drift, adgang og ændringer",
+        carve_outs="Klippe Backup: backup og opbevaring er ikke omfattet",
+        user_entity_controls=["Kunden gennemgår egne brugeres adgange"],
+        exceptions=[{"text": "4 af 25 fratrådte medarbejdere havde adgang i mere end 5 dage"}],
+        control_ids=[controls[k].id for k in ("DRI-05", "ADG-01", "ADG-02")])
+    am.create_finding("F-01", "Høje sårbarheder rettes for sent", control_id=controls["DRI-03"].id, test_id=late.id,
+                      source="CONTROL_TEST", severity="HIGH", owner="Driftsansvarlig", found_on=late.performed_on,
+                      due=day(-10), description="3 af 20 høje sårbarheder var åbne i mere end 30 dage")
+    am.create_finding("F-02", "Adgange for fratrådte lukkes for sent", control_id=controls["ADG-02"].id,
+                      report_id=report.id, source="ASSURANCE_REPORT", severity="MEDIUM", owner=None,
+                      found_on=day(-60), due=day(45), description="Fra erklæringen: 4 af 25 fratrådte medarbejdere")
+    return {"controls": controls, "places": places, "last": last, "tested": tested, "works": works, "proof": proof,
+            "certificate": certificate, "report": report}
+
+
+def conclude(cm: Any, am: Any, c: Dict[str, Any], a: Dict[str, Any], assurance: Any) -> None:
+    """Maps the controls, concludes on some requirements, and then lets a restore test fail."""
+    reqs, controls = c["requirements"], a["controls"]
+    works, tested = a["works"], a["tested"]
+    works("DRI-02", [tested("DRI-02", 4, sample=1, text="Gendannet på 2 timer")])
+    for key, title, *_, wanted, _ in CONTROLS:
+        for number in wanted:
+            cm.map_control(reqs[number].id, _app_ref("assurancemesh", "control", controls[key], f"{key} {title}"),
+                           coverage="PARTIAL" if number in ("4.1", "4.2", "7.1") else "FULL",
+                           rationale="Kontrollen gør det, kravet beder om", review="REVIEWED", reviewed_by=ME)
+    for r in c["subs"].values():         # what the subcontractor owes us is followed up, not done, by us
+        cm.map_control(r.id, _app_ref("assurancemesh", "control", controls["LEV-01"], "LEV-01 Opfølgning"),
+                       kind="MONITORS", coverage="PARTIAL", rationale="Følges op på kvartalsmødet", review="REVIEWED",
+                       reviewed_by=ME)
+    cm.sync_controls(assurance)
+
+    def rests_on(*keys: str) -> List[Dict[str, Any]]:
+        out = []
+        for k in keys:
+            d = am.status(controls[k].id)["dimensions"]["OPERATING_EFFECTIVENESS"]
+            out.append({"app": "assurancemesh", "type": "control_assessment", "id": d["assessment_id"],
+                        "label": f"{k}: virker over tid", "status": d["conclusion"]})
+        return out
+    for number, conclusion, keys, why in (
+            ("5.1", "COMPLIANT", ("DRI-01", "DRI-02"), "Backup kører, og gendannelse er testet"),
+            ("5.2", "PARTIALLY_COMPLIANT", ("DRI-03",), "Høje sårbarheder rettes ikke altid til tiden"),
+            ("5.6", "COMPLIANT", ("DRI-05",), "Tre måneders ændringer er gennemgået"),
+            ("6.2", "COMPLIANT", ("BER-01",), "Fælles test er gennemført"),
+            ("4.2", "PARTIALLY_COMPLIANT", ("LEV-01",), "Der følges op, men ikke på alle krav")):
+        cm.assess_compliance(reqs[number].id, conclusion, why, ME, control_assessments=rests_on(*keys),
+                             review_by=day(150))
+    # after the conclusion: this quarter's restore test fails, and nobody has looked at requirement 5.1 again
+    failed = tested("DRI-02", 1, "FAILED", 1, 1, "Gendannelsen tog 11 timer. Kravet er 4 timer for Pensionsudbetaling")
+    am.create_finding("F-03", "Gendannelse tager for lang tid", control_id=controls["DRI-02"].id, test_id=failed.id,
+                      source="CONTROL_TEST", severity="HIGH", owner="Driftsansvarlig", found_on=failed.performed_on,
+                      due=day(30), description="11 timer mod aftalt 4 timer")
+    c["gap"] = cm.create_gap(
+        "OEV", "GAP-01", "Høje sårbarheder rettes ikke inden 30 dage", "OPERATING_EFFECTIVENESS",
+        requirement_id=reqs["5.2"].id, severity="HIGH", owner="Driftsansvarlig", target_date=day(25),
+        control=_app_ref("assurancemesh", "control", controls["DRI-03"], "DRI-03 Rettelse af sårbarheder"),
+        current_state="85 % rettes til tiden", expected_state="Alle rettes til tiden",
+        remediation="Ugentlig opfølgning med Fjordby Drift", closure_criteria="To måneder i træk uden overskridelser")
+    m = cm.create_milestone("OEV", "M-1", "Kvartalsmøde med kunden", date=day(35))
+    cm.create_activity("OEV", "A-1", "Aftal ugentlig sårbarhedsstatus med Fjordby Drift", gap_ids=[c["gap"].id],
+                       milestone_id=m.id, priority="HIGH", owner="Driftsansvarlig", target_date=day(20))
+    cm.sync_controls(assurance)
+
+
+def fill_risks(rm: Any, unit: Any, a: Dict[str, Any]) -> Dict[str, Any]:
+    """Three risks after the sync, tied to the services and controls that came with it."""
+    from riskmesh.domain.models import Service, Supplier
+    ops = [x.id for x in rm.repo.list(Supplier) if x.name.startswith("Fjordby")]
+    services = {s.name: s.id for s in rm.repo.list(Service)}
+    both = list(services.values())
+
+    def pert(low: float, mode: float, high: float) -> Dict[str, Any]:
+        return {"dist": "pert", "min": low, "mode": mode, "max": high}
+
+    def often(low: float, mode: float, high: float) -> Dict[str, Any]:
+        return {"type": "poisson", "rate": round((low + 4 * mode + high) / 6, 4)}
+    risks = {
+        "ransomware": rm.create_risk(
+            unit.id, "Ransomware i driftsmiljøet", description="Angreb hos Fjordby Drift rammer begge services",
+            frequency=often(0.02, 0.05, 0.15), impact=pert(500_000, 2_000_000, 9_000_000), service_ids=both,
+            supplier_ids=ops, outage_hours=pert(8, 36, 160)),
+        "nedbrud": rm.create_risk(
+            unit.id, "Langt nedbrud hos underleverandør", description="Driftsfejl, hvor gendannelse tager for lang tid",
+            frequency=often(0.2, 0.5, 1.2), impact=pert(50_000, 150_000, 800_000),
+            service_ids=[services["Pensionsudbetaling"]], supplier_ids=ops, outage_hours=pert(1, 5, 24)),
+        "underretning": rm.create_risk(
+            unit.id, "For sen underretning af kunden", description="Kunden får besked senere end aftalt",
+            frequency=often(0.1, 0.3, 0.8), impact=pert(50_000, 200_000, 1_000_000)),
+    }
+    for key, risk, effect in (("DRI-02", "nedbrud", {"impact_reduction": 0.4}),
+                              ("DRI-03", "ransomware", {"frequency_reduction": 0.3}),
+                              ("ADG-01", "ransomware", {"frequency_reduction": 0.3}),
+                              ("HAE-01", "underretning", {"frequency_reduction": 0.5})):
+        rm.update_control(a["controls"][key].id, risk_ids=[risks[risk].id], **effect)
+    return risks
+
+
+def make(folder: Path) -> Dict[str, Any]:
+    """Makes the three databases and RiskMesh's configuration in `folder`, and returns what was made."""
+    folder.mkdir(parents=True, exist_ok=True)
+    if any(folder.iterdir()):
+        raise SystemExit(f"{folder} is not empty. Give a new folder: nothing is overwritten.")
+    try:
+        import assurancemesh.api
+        import assurancemesh.db
+        import contractmesh.adapters
+        import contractmesh.api
+        import contractmesh.db
+        import riskmesh.services.integration as integration
+        from assurancemesh.service import AssuranceMesh
+        from contractmesh.service import ContractMesh
+        from riskmesh.services import RiskService
+        from riskmesh.storage import JsonRepository
+        from starlette.testclient import TestClient
+    except ImportError as e:
+        raise SystemExit(f"Install the three programs in this Python first ({e}).") from None
+    cm = ContractMesh(contractmesh.db.open_database(f"sqlite:///{folder / 'contractmesh.db'}"), actor=ME)
+    am = AssuranceMesh(assurancemesh.db.open_database(f"sqlite:///{folder / 'assurancemesh.db'}"), actor=ME)
+    # the programs' own APIs, called inside this process: nothing listens on the network
+    clients = {"ContractMesh": TestClient(contractmesh.api.create_app(cm, open_without_token=True), "http://localhost"),
+               "AssuranceMesh": TestClient(assurancemesh.api.create_app(am, open_without_token=True),
+                                           "http://localhost")}
+    assurance = contractmesh.adapters.AssuranceMeshHttp("http://localhost", None, client=clients["AssuranceMesh"])
+    c = fill_contracts(cm)
+    a = fill_controls(am, c)
+    conclude(cm, am, c, a, assurance)
+
+    rm = RiskService(JsonRepository(str(folder / "riskmesh.json")))
+    rm.actor = ME
+    unit = rm.create_business_unit("Kundedrift", description="Øvelse")
+    report = integration.sync(rm, "http://localhost", "http://localhost", clients=clients, unit_id=unit.id)
+    risks = fill_risks(rm, unit, a)
+    cm.link_risk(_app_ref("riskmesh", "risk", risks["ransomware"], risks["ransomware"].name), gap_id=c["gap"].id,
+                 rationale="Åbne sårbarheder gør et angreb lettere")
+    (folder / "riskmesh.toml").write_text(
+        '[storage]\nbackend = "json"\njson_path = "riskmesh.json"\n\n[scoring]\ncurrency = "DKK"\n\n'
+        '[ui]\nlanguage = "da"\n\n[integration]\ncontractmesh_url = "http://127.0.0.1:8100"\n'
+        'assurancemesh_url = "http://127.0.0.1:8200"\n', encoding="utf-8")
+    return {"cm": cm, "am": am, "rm": rm, "contracts": c, "assurance": a, "risks": risks, "sync": report}
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) != 1 or args[0].startswith("-"):
+        print(__doc__, file=sys.stderr)
+        return 2
+    folder = Path(args[0]).resolve()
+    make(folder)
+    print(f"Made in {folder}: contractmesh.db, assurancemesh.db, riskmesh.json and riskmesh.toml.")
+    print("Open them (each line in its own PowerShell window):")
+    for name in ("contractmesh", "assurancemesh"):
+        print(f"  $env:{name.upper()}_DB = '{folder / (name + '.db')}'; py -m {name}.cli gui --language da")
+    print(f"  py -m riskmesh --config '{folder / 'riskmesh.toml'}' gui")
+    return 0
+
+
+if __name__ == "__main__":
+    os.environ.setdefault("PYTHONUTF8", "1")
+    raise SystemExit(main())
