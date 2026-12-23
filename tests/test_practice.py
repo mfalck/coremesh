@@ -1,0 +1,67 @@
+"""The practice case holds what its answers say. Skipped where the three programs are not installed."""
+
+import importlib.util
+import warnings
+from pathlib import Path
+
+import pytest
+
+for name in ("contractmesh", "assurancemesh", "riskmesh"):
+    pytest.importorskip(name)
+
+SCRIPT = Path(__file__).parents[1] / "examples" / "practice" / "make_practice.py"
+
+
+def load():
+    spec = importlib.util.spec_from_file_location("make_practice", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="module")
+def case(tmp_path_factory):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        return load().make(tmp_path_factory.mktemp("practice") / "case")
+
+
+def test_the_contract_side_has_its_faults(case):
+    cm = case["cm"]
+    rows = {r["requirement"].key: r for r in cm.requirements("OEV")}
+    assert rows["5.1"]["compliance"] == "COMPLIANT" and "failed" in rows["5.1"]["needs_review"]
+    assert [k for k, r in rows.items() if r["needs_review"]] == ["5.1"]
+    board = cm.dashboard("OEV")
+    assert sorted(r["key"] for r in board["without_control"]) == ["6.3", "7.3"]
+    assert [r["key"] for r in board["without_owner"]] == ["6.3"]
+    assert rows["6.3"]["applicability"] == "PENDING_CLARIFICATION"
+    texts = {k: cm.requirement(r["requirement"].id)["versions"][-1].text for k, r in rows.items()}
+    assert "4 timer" in texts["6.1"] and "24 timer" in texts["U-5.1"]
+
+
+def test_the_assurance_side_has_its_faults(case):
+    am, module = case["am"], load()
+    o = am.overview()
+    assert [x["key"] for x in o["failed_tests_since_assessment"]] == ["DRI-02"]
+    assert [x["key"] for x in o["findings_overdue"]] == ["F-01"]
+    assert len(o["reports_not_reviewed"]) == 1
+    assert [f.key for f in am.findings() if not f.owner] == ["F-02"]
+    evidence = am.evidence()
+    logs = {e.period_start for e in evidence if e.title.startswith("Lograpport")}
+    assert logs == {module.month(b)[0] for b in (4, 3, 1)}
+    assert [e.expires for e in evidence if e.expires] == [module.day(20)]
+
+
+def test_the_risk_side_has_its_faults(case):
+    rm = case["rm"]
+    found = {f["finding"] for f in rm.third_party_findings() if f["name"].startswith("Fjordby")}
+    assert any("overdue" in f for f in found) and any("exit plan" in f for f in found)
+    risks = rm.simulation_report(engine="monte_carlo")["risks"]
+    assert len(risks) == 3 and all(r["mean"] > 0 for r in risks)
+
+
+def test_nothing_is_overwritten_and_the_audit_trails_hold(case, tmp_path):
+    (tmp_path / "mine.txt").write_text("x")
+    with pytest.raises(SystemExit, match="not empty"):
+        load().make(tmp_path)
+    assert case["cm"].verify_audit()["ok"] and case["am"].verify_audit()["ok"]

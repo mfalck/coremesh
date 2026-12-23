@@ -4,6 +4,8 @@
 
 ### Documentation
 
+- `examples/practice`: one invented case in all three programs (a customer under DORA, operation with subcontractors),
+  with an exercise and answers in Danish.
 - `docs/running-together.md`: how to set up RiskMesh, ContractMesh and AssuranceMesh together.
 - `docs/architecture.md` describes what is built, and lists what is not. Single sign-on in ContractMesh and
   AssuranceMesh, the correlation id and `X-On-Behalf-Of` in RiskMesh, when RiskMesh last synced, and the
