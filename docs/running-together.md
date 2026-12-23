@@ -87,7 +87,27 @@ riskmesh sync --unit <unit>        # new services and controls are put in that u
 ```
 
 Neither program does this by itself: use the Task Scheduler or cron. With login on, `riskmesh sync` needs a password or
-an API token of an editor in `RISKMESH_TOKEN`.
+an API token of an editor in `RISKMESH_TOKEN`. `riskmesh sync --last` says when each was last fetched, and the desktop
+program shows it at the bottom right.
+
+A sync has one correlation id, which RiskMesh sends to the others and keeps in its own audit entries, with the person
+who ran it in `X-On-Behalf-Of`: look the id up in the three audit logs to follow it.
+
+## People signing in
+
+The token above is for the programs. People can sign in with the identity provider RiskMesh uses, so that they are the
+same `issuer|subject` in all three. Register ContractMesh and AssuranceMesh at the provider with the redirect address
+`.../api/v1/auth/oidc/callback`, and set for each (shown for ContractMesh; AssuranceMesh's start with `ASSURANCEMESH_`):
+
+| Setting | Value |
+|---|---|
+| `CONTRACTMESH_OIDC_ISSUER` | the provider, the same as `[auth.oidc] issuer` in RiskMesh |
+| `CONTRACTMESH_OIDC_CLIENT_ID`, `CONTRACTMESH_OIDC_CLIENT_SECRET` | the program's client at the provider |
+| `CONTRACTMESH_OIDC_REDIRECT_URI` | e.g. `https://contractmesh.example/api/v1/auth/oidc/callback` |
+| `CONTRACTMESH_OIDC_ROLE_MAP` | claim value=role, e.g. `ContractMesh.Editors=editor,ContractMesh.Readers=viewer` |
+| `CONTRACTMESH_OIDC_ROLE_CLAIM`, `_DEFAULT_ROLE`, `_SESSION_HOURS` | `roles`, none (refused), 8 by default |
+
+`/api/v1/auth/oidc/login` sends the browser to the provider; the callback answers with a session token, shown once.
 
 | Change this | In |
 |---|---|

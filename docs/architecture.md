@@ -1,6 +1,6 @@
 # The Mesh applications: architecture
 
-Status: built, version 0.1, as of 22 December 2026. What is described here but not built yet is marked
+Status: built, version 0.1, as of 23 December 2026. What is described here but not built yet is marked
 *not built* and listed in section 8. How to set the programs up is in [running-together.md](running-together.md).
 
 Three applications and one shared library:
@@ -117,7 +117,7 @@ other's published API, through an adapter.
 | RiskMesh | `GET /api/v1/controls`, `/controls/{id}` | AssuranceMesh | controls with their versions, implementations and tests, from which RiskMesh calculates a failure rate itself |
 | RiskMesh | `GET /api/v1/findings`, `/reports` | AssuranceMesh | findings, and assurance reports on suppliers |
 | ContractMesh | `GET /api/v1/controls/{id}/status`, `/controls/status?changed_since=` | AssuranceMesh | the latest conclusion per dimension, failed tests since, open findings |
-| ContractMesh | `POST /api/simulations` | RiskMesh | an analysis of named risks; the answer names the run, the engine, the version and when it was calculated |
+| ContractMesh | `POST /api/simulations` | RiskMesh | an analysis of named risks, with the request it answers and the control status it was based on (recorded with the run); the answer names the run, the engine, the version and when it was calculated |
 | ContractMesh | `GET /api/runs/{id}`, `/api/risks/{id}` | RiskMesh | a run again, and a risk's current state, for a reference on a gap |
 
 ContractMesh uses RiskMesh's existing API, which already gives what the specification asks for (figures with the
@@ -131,29 +131,32 @@ sending it (RM-009).
 
 ### 3.4 Signing in between applications
 
-- RiskMesh has users, who sign in with a password or an identity provider (OpenID Connect, e.g. Entra ID or
-  Keycloak, through CoreMesh's client). ContractMesh and AssuranceMesh have API tokens with a role, and no users.
-  *Not built:* sign-in with the same identity provider in all three, so that the identity (`issuer` + `subject`)
-  is the same everywhere. Roles are given in each application.
+- People sign in with the same identity provider in all three (OpenID Connect, e.g. Entra ID or Keycloak, through
+  CoreMesh's client), so that a person is the same `issuer|subject` everywhere. Roles are given in each application.
+  RiskMesh has users, who can also sign in with a password. ContractMesh and AssuranceMesh have no users: the role
+  comes from the person's claims at each sign-in, through a map (`*_OIDC_ROLE_MAP`), and someone the map gives no
+  role is refused. Their sign-in gives a session token (`cms_`, `ams_`) of 8 hours; programs use API tokens.
 - An application calling another uses an **API token of a service user** in the called application,
   with the least role that is enough: viewer, for reading and for analysis requests alike. The token is given in an environment variable (`CONTRACTMESH_RISKMESH_TOKEN`, etc.),
   never in a configuration file or on the command line.
 - The called application records the service user in its audit log. ContractMesh and AssuranceMesh also record
   the person behind the call when the caller sends `X-On-Behalf-Of`. That header is a statement, recorded as such;
-  it never grants anything. *Not built:* RiskMesh neither sends nor records it.
+  it never grants anything. RiskMesh records it too, and sends it when it syncs, naming the person who runs the sync.
 - Calls between applications use https, except to the same computer.
 
 ### 3.5 Tracing a call
 
 Each request gets a correlation id (W3C `traceparent` if the caller sends one, else a new one), which
-is stored in the audit entries the request writes, and passed on to the next application. ContractMesh and
-AssuranceMesh do this. *Not built:* RiskMesh does not record the id it is sent.
+is stored in the audit entries the request writes, and passed on to the next application. All three do this. A
+RiskMesh sync has one id for all its calls and the entries it writes; RiskMesh keeps the id, and `X-On-Behalf-Of`,
+under hash version 3 of its audit entries.
 
 ### 3.6 When another application is down
 
-- The consumer keeps the last copy it fetched. ContractMesh shows when the controls were last read. *Not built:*
-  RiskMesh does not show when it last synced; its audit log has the changes a sync made. A closed period in
-  RiskMesh freezes the copy it used, as it freezes everything else.
+- The consumer keeps the last copy it fetched. ContractMesh shows when the controls were last read, and RiskMesh
+  when it last synced from each (`riskmesh sync --last`, `GET /api/integration/syncs`, and in the desktop program,
+  in amber after a week); its audit log has the changes a sync made. A closed period in RiskMesh freezes the copy it
+  used, as it freezes everything else.
 - A failed call is never treated as "no data": no supplier, no test or no finding is not concluded from
   a timeout.
 - An analysis request that could not be sent is kept in ContractMesh with the reason, and can be sent again.
@@ -271,11 +274,17 @@ ContractMesh or AssuranceMesh, and RiskMesh refuses changes to them.
 
 ## 8. Not built, and not decided
 
-Not built:
+Built since 0.1 (in the applications; CoreMesh itself is unchanged):
 
 - Sign-in with an identity provider in ContractMesh and AssuranceMesh (3.4).
 - The correlation id and `X-On-Behalf-Of` in RiskMesh (3.4, 3.5), and showing when RiskMesh last synced (3.6).
-- Control status with an analysis request: RiskMesh's API has no field for it, so ContractMesh keeps it on its side.
+- Control status with an analysis request: `request` in RiskMesh's `POST /api/simulations`, recorded with the run
+  (3.3).
+
+Not built:
+
+- The single sign-on of ContractMesh and AssuranceMesh is the same code in both (`sso.py`, the two routes and the
+  session table). It belongs in CoreMesh once it has been in use, as `coremesh.sso` in 0.2.
 
 Not decided:
 
