@@ -24,6 +24,21 @@ Each program works alone. Together they divide the work like this:
 Nothing is concluded across a boundary. A failed test flags a conclusion in ContractMesh and changes none, and a
 sync moves no risk's figures in RiskMesh.
 
+## The short way: one person, one computer
+
+```powershell
+py tools/start_mesh.py D:\mesh-data --unit "Our unit" --cmd
+```
+
+It makes what is missing in the folder, starts the servers of ContractMesh and AssuranceMesh, syncs, and opens the three
+desktop programs. When the last is closed, the servers are stopped. `--unit` is remembered; the first time, start
+without it, make the unit in RiskMesh (*Organisation*), close, and start again. `--cmd` writes `Start Mesh.cmd` in the
+folder, to double-click. The three programs must be installed in the same Python.
+
+The tokens are made for the run, given only to the programs' own processes, and revoked at the end. If the window is
+closed before the programs, they are not revoked, and expire within a day. RiskMesh's server is not started, so
+ContractMesh cannot ask it for an analysis this way; for that, and for several people, set the programs up as below.
+
 ## Set up
 
 On one computer, with a Python environment for each program. The addresses are the defaults. Between computers, use

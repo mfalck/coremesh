@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- `tools/start_mesh.py`: one command that starts ContractMesh, AssuranceMesh and RiskMesh on the data in a folder,
+  syncs them and opens their desktop programs. Its tokens last for the run and are never written down.
+
 ### Documentation
 
 - `examples/practice`: one invented case in all three programs (a customer under DORA, operation with subcontractors),
