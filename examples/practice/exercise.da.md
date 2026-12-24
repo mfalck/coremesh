@@ -30,7 +30,7 @@ forfra, så lav eksemplet igen i en ny mappe.
 
 ## 2. Holder kravene hele vejen ned? (ContractMesh)
 
-1. Åbn krav 6.1, og læs fristen. Læs så U-5.1, som er det, underleverandøren har lovet jer.
+1. Åbn krav 6.1, og læs fristen. Under *Afhænger af U-5.1* står det, underleverandøren har lovet jer.
 2. Kan I overholde kundens frist, hvis hændelsen sker hos underleverandøren?
 3. Sammenlign på samme måde 4.1 med U-2.1 og 5.2 med U-4.2. Er de i orden?
 
@@ -51,7 +51,7 @@ forfra, så lav eksemplet igen i en ny mappe.
 
 1. Åbn **Tredjeparter**. Hvad siger programmet om Fjordby Drift?
 2. Åbn **Risici**, og find de to, der kommer fra Fjordby Drift. Hvilken koster mest i et gennemsnitligt år?
-3. Kontrollen DRI-02 fejlede. Hvilken risiko virker den på, og bør skønnet ændres?
+3. Kontrollen DRI-02, Test af gendannelse, fejlede (RiskMesh viser navnet, ikke nummeret). Hvilken risiko virker den på, og bør skønnet ændres?
 
 ## 6. Gør noget ved det
 
