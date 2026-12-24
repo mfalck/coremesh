@@ -31,6 +31,11 @@ def month(back: int) -> "tuple[dt.date, dt.date]":
     return first, (first + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1)
 
 
+# since when the control has run as it is described now: from then on each period needs its proof
+SINCE = {"DRI-01": month(3)[0], "DRI-02": month(4)[0], "DRI-03": month(2)[0], "DRI-04": month(4)[0],
+         "DRI-05": month(3)[0], "BER-01": month(5)[0], "LEV-01": month(6)[0]}
+
+
 def refs(iso: List[str], dora: List[str]) -> List[Dict[str, str]]:
     return ([{"framework": ISO[0], "version": ISO[1], "ref": r} for r in iso]
             + [{"framework": DORA[0], "version": DORA[1], "ref": r} for r in dora])
@@ -108,7 +113,7 @@ CONTROLS: List[Any] = [
      "afvigelser og ændringer. Referatet arkiveres.", "DETECTIVE", "QUARTERLY", "Kontraktansvarlig",
      ["A.5.19", "A.5.22"], ["4.1", "4.2", "7.1"], False),
     ("LEV-02", "Gennemgang af erklæringer", "Underleverandørernes erklæringer læses: omfang, periode, undtagelser og de "
-     "kontroller, vi selv skal have.", "DETECTIVE", "YEARLY", "Sikkerhedsansvarlig", ["A.5.22"], ["7.2"], False),
+     "kontroller, vi selv skal have. Det sker, når en ny kommer.", "DETECTIVE", "AD_HOC", "Sikkerhedsansvarlig", ["A.5.22"], ["7.2"], False),
 ]
 
 
@@ -144,8 +149,8 @@ def fill_contracts(cm: Any) -> Dict[str, Any]:
                     contract_value=9_000_000, notification_hours=4, audit_rights=True, exit_support=True,
                     penalty_per_hour=25_000, penalty_grace_hours=4, penalty_cap=500_000, penalty_annual_cap=1_500_000)
     versions = {}
-    for contract, title in ((main, "Bilag 7: Informationssikkerhed"), (under, "Bilag 3: Sikkerhed i driften")):
-        doc = cm.add_document(contract.id, title, number=title.split(":")[0])
+    for contract, number, title in ((main, "Bilag 7", "Informationssikkerhed"), (under, "Bilag 3", "Sikkerhed i driften")):
+        doc = cm.add_document(contract.id, title, number=number)
         versions[contract.id] = cm.add_document_version(doc.id, "1.0", issued=contract.effective_date,
                                                         location="Kontraktarkivet").id
     subs = {key: cm.create_requirement("OEV", key, title, text, contract_id=under.id, source_section=key[2:],
@@ -180,7 +185,7 @@ def fill_controls(am: Any, c: Dict[str, Any]) -> Dict[str, Any]:
         x = controls[key] = am.create_control(key, title, text, kind=kind, frequency=frequency, owner=owner,
                                               framework_refs=refs(iso, dora))
         places[key] = am.add_implementation(
-            x.id, "Driften hos Fjordby Drift" if outside else "Hos os", state="IMPLEMENTED", implemented_on=day(-230),
+            x.id, "Driften hos Fjordby Drift" if outside else "Hos os", state="IMPLEMENTED", implemented_on=SINCE.get(key, day(-230)),
             environment="Produktion", supplier=supplier if outside else None, owner=owner,
             operator="Fjordby Drift" if outside else owner)
         am.assess(x.id, "DESIGN", "EFFECTIVE", "Beskrivelsen dækker kravet", ME, assessed_on=day(-200))
@@ -215,7 +220,9 @@ def fill_controls(am: Any, c: Dict[str, Any]) -> Dict[str, Any]:
     logs = [proof("DRI-04", "Lograpport", b) for b in (4, 3, 1)]
     works("DRI-04", [tested("DRI-04", 3, sample=2, text="Rapporterne for to måneder læst", evidence=logs[:2])])
     # patching: works in part, and one finding is late
-    late = tested("DRI-03", 2, "PASSED_WITH_EXCEPTIONS", 20, 3, "3 af 20 høje sårbarheder rettet efter fristen")
+    patches = [proof("DRI-03", "Sårbarhedsrapport", b) for b in (2, 1)]
+    late = tested("DRI-03", 2, "PASSED_WITH_EXCEPTIONS", 20, 3, "3 af 20 høje sårbarheder rettet efter fristen",
+                  patches[:1])
     works("DRI-03", [late], "PARTIALLY_EFFECTIVE", "Kritiske rettes til tiden, høje gør ikke altid")
     # the subcontractor's certificate runs out, and its report leaves the backup supplier out
     certificate = am.register_evidence("ISO/IEC 27001-certifikat, Fjordby Drift", "Leverandørarkivet/certifikat",
