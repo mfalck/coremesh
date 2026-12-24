@@ -50,9 +50,17 @@ def test_the_assurance_side_has_its_faults(case):
     logs = {e.period_start for e in evidence if e.title.startswith("Lograpport")}
     assert logs == {module.month(b)[0] for b in (4, 3, 1)}
     assert [e.expires for e in evidence if e.expires] == [module.day(20)]
-    if "missing_periods" in o:          # AssuranceMesh from before 2027 does not have it
-        assert [(x["key"], [p["start"] for p in x["periods"]]) for x in o["missing_periods"]] == [
-            ("DRI-04", [module.month(2)[0]])]
+    assert {x["key"]: [p["start"] for p in x["periods"]] for x in o["missing_periods"]} == {
+        "DRI-04": [module.month(2)[0]], "ADG-02": [module.last_half_year()]}
+
+
+@pytest.mark.parametrize("today, start", [
+    ("2026-12-24", "2026-01-01"), ("2027-01-01", "2026-07-01"), ("2027-06-30", "2026-07-01"),
+    ("2027-07-01", "2027-01-01")])
+def test_the_last_half_year_is_the_one_that_ended(monkeypatch, today, start):
+    module = load()
+    monkeypatch.setattr(module, "TODAY", module.dt.date.fromisoformat(today))
+    assert str(module.last_half_year()) == start
 
 
 def test_the_risk_side_has_its_faults(case):

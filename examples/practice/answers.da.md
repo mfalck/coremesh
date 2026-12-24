@@ -1,6 +1,6 @@
 # Facit til øvelsen
 
-De ti ting, der er galt, og hvor de kan ses. Vurderingerne er forslag; andre kan være lige så gode.
+De elleve ting, der er galt, og hvor de kan ses. Vurderingerne er forslag; andre kan være lige så gode.
 
 | # | Hvad er galt | Hvor | Hvad du kan gøre |
 |---|---|---|---|
@@ -14,13 +14,14 @@ De ti ting, der er galt, og hvor de kan ses. Vurderingerne er forslag; andre kan
 | 8 | F-02 (fratrådte beholder adgang) har ingen ansvarlig | AssuranceMesh, **Fund** | Udpeg en, og hold ADG-02 op mod undtagelsen i erklæringen |
 | 9 | Fjordby Drifts ISO 27001-certifikat udløber om 20 dage | AssuranceMesh, **Kræver handling** og **Beviser** | Bed om det nye nu |
 | 10 | Fjordby Drift er kritisk, men har ingen exitplan, og den årlige gennemgang er overskredet | RiskMesh, **Tredjeparter** | Hold gennemgangen, og lav exitplanen sammen med nr. 2 |
+| 11 | Der er intet bevis for, at adgangene blev gennemgået i det seneste hele halvår (ADG-02, krav 5.5) | AssuranceMesh, **Kræver handling** og på kontrollen ADG-02 | Find ud af, om gennemgangen blev lavet. Blev den det, så registrer beviset med perioden; ellers få den lavet nu |
 
 ## Svar på resten
 
 - **4.1 og U-2.1** er i orden: underleverandøren varsler 90 dage før, og I skal varsle 60 dage før. **5.2 og U-4.2** har
   samme frister, så der er ingen luft, men de passer.
-- **Erklæringen kræver noget af jer selv:** I skal gennemgå egne brugeres adgange. Det er kontrollen ADG-02, og den er
-  der ikke konkluderet på.
+- **Erklæringen kræver noget af jer selv:** I skal gennemgå egne brugeres adgange. Det er kontrollen ADG-02. Den
+  mangler bevis for det seneste halvår (nr. 11), og der er ikke konkluderet på, om den virker.
 - **DRI-02** virker på "Langt nedbrud hos underleverandør". Den er sat til at fjerne 40 % af tabet ved et nedbrud. Når
   gendannelsen tager 11 timer, er det svært at forsvare; prøv at sætte den ned, og se, hvad tallet bliver.
 - **Kroner:** Beløbene er opdigtede. Brug dem til at øve dig i at sammenligne, ikke som pejlemærke for din egen kunde.
