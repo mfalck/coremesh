@@ -3,7 +3,7 @@
 I er it-leverandør for pensionsselskabet Nordlys Pension, som er omfattet af DORA. Driften ligger hos Fjordby Drift,
 der igen bruger Klippe Backup. Alt er opdigtet, så du kan ændre og slette frit.
 
-Der er **ti ting galt med vilje**. Find dem, før du læser [facit](answers.da.md). Regn med en til to timer.
+Der er **elleve ting galt med vilje**. Find dem, før du læser [facit](answers.da.md). Regn med en til to timer.
 
 ## Kom i gang
 
@@ -40,6 +40,7 @@ forfra, så lav eksemplet igen i en ny mappe.
 2. Åbn **Fund**. Hvilket fund har ingen ansvarlig?
 3. Åbn **Beviser**, og søg på `Lograpport`. Kontrollen er månedlig. Er der en rapport for hver måned?
 4. Find certifikatet under **Beviser**. Hvornår udløber det?
+5. Adgange skal gennemgås hvert halve år (kontrollen ADG-02). Kan I vise det for det seneste hele halvår?
 
 ## 4. Hvad viser erklæringen? (AssuranceMesh)
 

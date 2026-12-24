@@ -6,7 +6,7 @@ a pension company under DORA, its IT supplier (you), and the two subcontractors 
 
 Needs the three programs installed in the same Python. Writes only to the folder given, which must be new or empty.
 Everything in it is invented: names, companies, contracts and amounts. Dates are counted from the day it is run.
-Ten things are wrong on purpose; exercise.da.md asks for them, and answers.da.md has them.
+Eleven things are wrong on purpose; exercise.da.md asks for them, and answers.da.md has them.
 """
 
 import datetime as dt
@@ -31,9 +31,15 @@ def month(back: int) -> "tuple[dt.date, dt.date]":
     return first, (first + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1)
 
 
+def last_half_year() -> dt.date:
+    """The first day of the last finished half-year."""
+    half = (TODAY.year * 2 + (TODAY.month > 6)) - 1
+    return dt.date(half // 2, half % 2 * 6 + 1, 1)
+
+
 # since when the control has run as it is described now: from then on each period needs its proof
 SINCE = {"DRI-01": month(3)[0], "DRI-02": month(4)[0], "DRI-03": month(2)[0], "DRI-04": month(4)[0],
-         "DRI-05": month(3)[0], "BER-01": month(5)[0], "LEV-01": month(6)[0]}
+         "DRI-05": month(3)[0], "BER-01": month(5)[0], "LEV-01": month(6)[0], "ADG-02": last_half_year()}
 
 
 def refs(iso: List[str], dora: List[str]) -> List[Dict[str, str]]:
@@ -104,7 +110,7 @@ CONTROLS: List[Any] = [
     ("ADG-01", "Privilegeret adgang", "Administratorer logger på med personlig konto, multifaktor og tidsbegrænsning.",
      "PREVENTIVE", "CONTINUOUS", "Sikkerhedsansvarlig", ["A.8.2", "A.8.5"], ["5.4"], True),
     ("ADG-02", "Halvårlig gennemgang af adgange", "Systemejeren bekræfter alle adgange. Overflødige fjernes inden 5 "
-     "arbejdsdage.", "DETECTIVE", "AD_HOC", "Sikkerhedsansvarlig", ["A.5.18"], ["5.5"], True),
+     "arbejdsdage.", "DETECTIVE", "HALF_YEARLY", "Sikkerhedsansvarlig", ["A.5.18"], ["5.5"], True),
     ("HAE-01", "Underretning om hændelser", "Vagten vurderer hændelsen og underretter kunden efter en fast liste.",
      "CORRECTIVE", "CONTINUOUS", "Sikkerhedsansvarlig", ["A.5.24", "A.5.26"], ["6.1"], False),
     ("BER-01", "Årlig beredskabstest", "Fælles test med underleverandørerne ud fra et realistisk scenarie.",
@@ -216,6 +222,7 @@ def fill_controls(am: Any, c: Dict[str, Any]) -> Dict[str, Any]:
         works(key, [tested(key, b, evidence=[proof(key, title, b)]) for b in (3, 2, 1)])
     works("BER-01", [tested("BER-01", 5, sample=1, text="Scenarie: driftscentret er nede i 12 timer")])
     works("LEV-01", [tested("LEV-01", b, sample=1) for b in (6, 3)])
+    # the access review (ADG-02) has no proof for the last half-year
     # the log reports: one month is missing
     logs = [proof("DRI-04", "Lograpport", b) for b in (4, 3, 1)]
     works("DRI-04", [tested("DRI-04", 3, sample=2, text="Rapporterne for to måneder læst", evidence=logs[:2])])
