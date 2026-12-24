@@ -50,6 +50,9 @@ def test_the_assurance_side_has_its_faults(case):
     logs = {e.period_start for e in evidence if e.title.startswith("Lograpport")}
     assert logs == {module.month(b)[0] for b in (4, 3, 1)}
     assert [e.expires for e in evidence if e.expires] == [module.day(20)]
+    if "missing_periods" in o:          # AssuranceMesh from before 2027 does not have it
+        assert [(x["key"], [p["start"] for p in x["periods"]]) for x in o["missing_periods"]] == [
+            ("DRI-04", [module.month(2)[0]])]
 
 
 def test_the_risk_side_has_its_faults(case):
