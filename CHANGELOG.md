@@ -1,9 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2026-12-25
 
 ### Added
 
+- `coremesh.sso` (`coremesh[sso]`), taken from ContractMesh and AssuranceMesh, where it was the same code in
+  both: the settings and the map from claims to roles, session tokens in a table the application supplies
+  (`SessionColumns`, `SessionStore`), and the login and callback routes (`router`). What differs is named in
+  `Naming`: the prefix of the settings and of the session tokens, the cookie and the application's name.
+- Sign-ins are written to the application's audit log as `SIGN_IN`, with the caller's address: every sign-in
+  with the identity provider, and the first use of a bearer token from an address in a day (`record_sign_in`,
+  `SignIns`).
 - `tools/start_mesh.py`: one command that starts ContractMesh, AssuranceMesh and RiskMesh on the data in a folder,
   syncs them and opens their desktop programs. Its tokens last for the run and are never written down.
 

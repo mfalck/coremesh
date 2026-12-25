@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "coremesh"
-version = "0.1.0"
+version = "0.2.0"
 description = "Shared building blocks for the Mesh applications: HTTP hardening, OpenID Connect, a tamper-evident audit chain"
 readme = "README.md"
 license = "Apache-2.0"
@@ -17,7 +17,9 @@ oidc = ["httpx>=0.27", "PyJWT[crypto]>=2.8"]
 # cryptography 48: the first whose PyPI wheels have ML-DSA (hybrid anchor signatures; needs OpenSSL 3.5+)
 anchors = ["cryptography>=48", "asn1crypto>=1.5", "httpx>=0.27"]
 sql = ["sqlalchemy>=2.0"]
-all = ["coremesh[http,oidc,anchors,sql]"]
+# single sign-on for applications without a user register: sessions in their database, FastAPI routes
+sso = ["coremesh[oidc,sql]", "fastapi>=0.115"]
+all = ["coremesh[http,oidc,anchors,sql,sso]"]
 dev = ["coremesh[all]", "pytest>=8.0", "ruff>=0.6", "mypy>=1.10"]
 
 [project.urls]
