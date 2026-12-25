@@ -1,7 +1,7 @@
 # The Mesh applications: architecture
 
-Status: built, version 0.1, as of 23 December 2026. What is described here but not built yet is marked
-*not built* and listed in section 8. How to set the programs up is in [running-together.md](running-together.md).
+Status: built, as of 25 December 2026, with CoreMesh 0.2 in all three programs. What is not decided is in
+section 8, and what comes next in the [roadmap](../ROADMAP.md). How to set the programs up is in [running-together.md](running-together.md).
 
 Three applications and one shared library:
 
@@ -9,7 +9,7 @@ Three applications and one shared library:
 |---|---|---|
 | **RiskMesh** | application | risks, scenarios, threats, drivers, correlations, the risk calculation, appetite, closed periods, decision support, insurance, KRIs, incidents and losses |
 | **ContractMesh** | application | projects, contracts and their documents, requirements and their versions, interpretations and applicability, requirement-to-control mappings, compliance assessments, gaps, remediation activities and milestones; the parties: suppliers, customers, the services delivered and the agreements between them |
-| **AssuranceMesh** | application | control definitions and their versions, control implementations, control assessments (design, implementation, operating effectiveness), control tests, findings, assurance reports (ISAE 3402/3000, SOC) and evidence references |
+| **AssuranceMesh** | application | control definitions and their versions, control implementations, control assessments (design, implementation, operating effectiveness), control tests, findings, assurance reports (ISAE 3402/3000, SOC) and evidence references with their reviews |
 | **CoreMesh** | library | technical building blocks without domain logic: HTTP hardening, OpenID Connect sign-in, the hash-chained audit log and its anchoring, private files, shared error types |
 
 Each application has its own repository, database, users, configuration and release. They call each
@@ -214,7 +214,7 @@ environment must name the same file, so change it in all three together, or give
 | Language | Python 3.10+ | Python 3.10+ | Python 3.10+ |
 | API | FastAPI | FastAPI | FastAPI |
 | Storage | memory, JSON, SQLite, PostgreSQL, Neo4j | SQLite, PostgreSQL (SQLAlchemy) | SQLite, PostgreSQL (SQLAlchemy) |
-| Clients | desktop (PySide6), CLI, API | desktop (PySide6) for requirements and what needs attention, CLI, API | CLI, API |
+| Clients | desktop (PySide6), CLI, API | desktop (PySide6), CLI, API | desktop (PySide6), CLI, API |
 | Default address | `127.0.0.1:8000` | `127.0.0.1:8100` | `127.0.0.1:8200` |
 | History | audit log with before and after | every assessed record is versioned: a new assessment is a new row, never an update; plus the audit log | same |
 
@@ -270,7 +270,7 @@ ContractMesh or AssuranceMesh, and RiskMesh refuses changes to them.
 | 4 | Pull with `changed_since`, no callbacks | Webhooks (every application must then be reachable from the others) |
 | 5 | Service-user API tokens between applications | OAuth client credentials at the identity provider (better later, but needs an identity provider to be useful at all) |
 | 6 | CoreMesh as a pinned wheel from its GitHub release | PyPI (publishing there is a separate decision); a git dependency (cannot be hash-checked) |
-| 7 | API and CLI first for ContractMesh and AssuranceMesh; ContractMesh got a desktop program afterwards | Desktop from the start (much more work before anything can be used) |
+| 7 | API and CLI first for ContractMesh and AssuranceMesh; both got a desktop program afterwards | Desktop from the start (much more work before anything can be used) |
 | 8 | RiskMesh keeps a synced copy of what it no longer owns, read-only for those fields | Reading the others on every calculation (RiskMesh stops when one of them is down, and a closed period could no longer be reproduced) |
 | 9 | Roles in CoreMesh as ordered names with a mark on each route; users and the role each action needs in each application | A permission model shared by all three (they have different actions) |
 
@@ -286,5 +286,7 @@ Built since 0.1:
 
 Not decided:
 
-- Audit retention: deleting from a hash chain breaks it, so it needs anchored segments. Not in 0.1.
+- Control objectives and tasks with approval: which program owns which part is proposed in the
+  [roadmap](../ROADMAP.md).
+- Audit retention: deleting from a hash chain breaks it, so it needs anchored segments.
 - Whether CoreMesh is published on PyPI.
