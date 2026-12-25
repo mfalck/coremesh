@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Documentation
+
+- `ROADMAP.md`: one roadmap for the four programs. `docs/architecture.md` is brought up to date with CoreMesh 0.2 and the
+  desktop programs.
+
 ## 0.2.0 - 2026-12-25
 
 ### Added
