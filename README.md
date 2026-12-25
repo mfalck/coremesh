@@ -14,6 +14,7 @@ CoreMesh is a library, not a service. Each application installs it, owns its own
 configuration and storage, and works without the others. How they divide the work is in
 [docs/architecture.md](docs/architecture.md); how to run them together is in
 [docs/running-together.md](docs/running-together.md); what comes next in all four is in [ROADMAP.md](ROADMAP.md).
+New to them? [Kom i gang](docs/getting-started.da.md) (in Danish) goes from an empty Windows computer to a first week's use.
 
 | Module | What it does | Install |
 |---|---|---|

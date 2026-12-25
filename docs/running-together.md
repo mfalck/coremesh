@@ -39,6 +39,10 @@ The tokens are made for the run, given only to the programs' own processes, and 
 closed before the programs, they are not revoked, and expire within a day. RiskMesh's server is not started, so
 ContractMesh cannot ask it for an analysis this way; for that, and for several people, set the programs up as below.
 
+From an empty Windows computer, in Danish: [getting-started.da.md](getting-started.da.md). Do not start RiskMesh from the
+folder above a clone called `riskmesh`: Python then takes that folder for the program (`cannot import name
+'__version__'`). Call the clone something else.
+
 ## Set up
 
 On one computer, with a Python environment for each program. The addresses are the defaults. Between computers, use

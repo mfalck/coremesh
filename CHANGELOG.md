@@ -4,6 +4,8 @@
 
 ### Documentation
 
+- `docs/getting-started.da.md`: installing the four programs on a Windows computer and using them for a first week, in
+  Danish.
 - `ROADMAP.md`: one roadmap for the four programs. `docs/architecture.md` is brought up to date with CoreMesh 0.2 and the
   desktop programs.
 
