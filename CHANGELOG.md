@@ -4,6 +4,8 @@
 
 ### Added
 
+- The practice case has tasks for two of its findings: one is late, and one is said to be done with nothing that shows it.
+  It needs an AssuranceMesh that has tasks.
 - The practice case has three control objectives, one of them measured off its target after it was concluded to be met,
   and one never measured. It needs an AssuranceMesh and a ContractMesh that have control objectives.
 

@@ -261,6 +261,9 @@ def fill_controls(am: Any, c: Dict[str, Any]) -> Dict[str, Any]:
     am.create_finding("F-01", "Høje sårbarheder rettes for sent", control_id=controls["DRI-03"].id, test_id=late.id,
                       source="CONTROL_TEST", severity="HIGH", owner="Driftsansvarlig", found_on=late.performed_on,
                       due=day(-10), description="3 af 20 høje sårbarheder var åbne i mere end 30 dage")
+    f = {x.key: x.id for x in am.findings()}
+    am.create_task(f["F-01"], "Aftal med Fjordby Drift, at de sender en liste over åbne sårbarheder hver uge",
+                   owner="Driftsansvarlig", due=day(-12))
     am.create_finding("F-02", "Adgange for fratrådte lukkes for sent", control_id=controls["ADG-02"].id,
                       report_id=report.id, source="ASSURANCE_REPORT", severity="MEDIUM", owner=None,
                       found_on=day(-60), due=day(45), description="Fra erklæringen: 4 af 25 fratrådte medarbejdere")
@@ -327,6 +330,12 @@ def conclude(cm: Any, am: Any, c: Dict[str, Any], a: Dict[str, Any], assurance: 
     am.create_finding("F-03", "Gendannelse tager for lang tid", control_id=controls["DRI-02"].id, test_id=failed.id,
                       source="CONTROL_TEST", severity="HIGH", owner="Driftsansvarlig", found_on=failed.performed_on,
                       due=day(30), description="11 timer mod aftalt 4 timer")
+    # one task is said to be done, with nothing that shows it, and waits for someone else's approval
+    f = {x.key: x.id for x in am.findings()}
+    moved = am.create_task(f["F-03"], "Flyt backup af Pensionsudbetaling til hurtigere lager, så den kan gendannes på "
+                           "4 timer", owner="Driftsansvarlig", due=day(5))
+    am.create_task(f["F-03"], "Gentag gendannelsestesten, og mål tiden", owner="Driftsansvarlig", due=day(14))
+    am.report_task(moved.id, "Driftsansvarlig", "Fjordby Drift oplyser, at backuppen er flyttet")
     c["gap"] = cm.create_gap(
         "OEV", "GAP-01", "Høje sårbarheder rettes ikke inden 30 dage", "OPERATING_EFFECTIVENESS",
         requirement_id=reqs["5.2"].id, severity="HIGH", owner="Driftsansvarlig", target_date=day(25),
