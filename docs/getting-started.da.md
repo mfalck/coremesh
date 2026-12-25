@@ -202,6 +202,9 @@ manglede bevis for på dag 2 og 3.
 4. Knyt kontrollerne til risikoen under *Kontroller*, og angiv, hvor stor en del af
    hændelserne eller tabet de fjerner.
 5. Vælg *Analyse > Kør*.
+6. Skal andre læse listen, så vælg *Risikoregister…* på siden *Risici*. Du får et
+   Excel-ark med ejer, kontroller og tal. Det er kun til læsning og er internt.
+   Til kunden er der *Tredjeparter > Kunderapport…* i Word. Læs den, før du sender den.
 
 **Færdig, når** du kan forklare en kollega, hvorfor den største risiko er størst.
 

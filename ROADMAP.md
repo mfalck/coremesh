@@ -13,14 +13,14 @@ follow ISO 27001, and subcontractors run the operation. It can change, and nothi
 |---|---|
 | ContractMesh | Contracts and their documents, requirements with versions, interpretation and applicability, mappings to controls and control objectives, compliance conclusions on evidence, evidence with its reviews and corrections, gaps, activities that someone else verifies, milestones, analysis requests to RiskMesh, suppliers, services and customers. Each point: [status](https://github.com/mfalck/contractmesh/blob/main/docs/status.md) |
 | AssuranceMesh | Control objectives from a provision to a measurable target, with measurements and a conclusion; controls with versions, where they are in place, tests, conclusions on design, implementation and operation, periods without proof, findings, their tasks with approval, assurance reports, evidence with its history. Each point: [status](https://github.com/mfalck/assurancemesh/blob/main/docs/status.md) |
-| RiskMesh | The risk register, the calculation, appetite, decisions, insurance, KRIs, incidents, reports, and a synced copy of what the other two own |
+| RiskMesh | The risk register, the calculation, appetite, decisions, insurance, KRIs, incidents, the reports for management (Word, PowerPoint) and for a customer (Word), a risk register to read in Excel, and a synced copy of what the other two own |
 | CoreMesh | The audit chain, sign-in, roles and tokens, HTTP protection, and one command that starts the three on one computer |
 
 ## Next, in order
 
 | # | What | Where |
 |---|---|---|
-| 1 | **Reports to read.** A risk register in Excel with the figures, and the customer report in Word | RiskMesh |
+| 1 | **A token that only reads one customer's report**, so that a customer can fetch its own and nothing else | RiskMesh |
 
 ## Security
 
