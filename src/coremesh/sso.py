@@ -120,7 +120,7 @@ class SessionColumns:
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     external_id: Mapped[str] = mapped_column(String(400))                 # issuer|subject: the same in every Mesh app
     username: Mapped[str] = mapped_column(String(200))
-    role: Mapped[str] = mapped_column(String(10))
+    role: Mapped[str] = mapped_column(String(20))                          # a role of the application
     expires: Mapped[dt.datetime] = mapped_column()
     revoked: Mapped[bool] = mapped_column(Boolean, default=False)
 
