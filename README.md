@@ -29,6 +29,7 @@ configuration and storage, and works without the others. How they divide the wor
 | `coremesh.authorization` | Roles in order; each route marked with the role it needs, and refused when none is marked; API tokens kept as hashes | `coremesh` |
 | `coremesh.caller` | Who makes the request, on whose behalf and why, for the request only | `coremesh` |
 | `coremesh.sql` | The audit chain as a SQL table, written in the same transaction as the change; records kept as history | `coremesh[sql]` |
+| `coremesh.sso` | Single sign-on for an application without users: the role from the person's claims, session tokens in the application's own table, the login and callback routes, and sign-ins written to the audit log with the caller's address (ContractMesh and AssuranceMesh) | `coremesh[sso]` |
 | `coremesh.values`, `coremesh.export` | Checked vocabularies, dates and references to another application; CSV that spreadsheets do not run as formulas | `coremesh` |
 
 The core needs only Python's standard library. Python 3.10 or newer.

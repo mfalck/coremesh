@@ -135,7 +135,8 @@ sending it (RM-009).
   CoreMesh's client), so that a person is the same `issuer|subject` everywhere. Roles are given in each application.
   RiskMesh has users, who can also sign in with a password. ContractMesh and AssuranceMesh have no users: the role
   comes from the person's claims at each sign-in, through a map (`*_OIDC_ROLE_MAP`), and someone the map gives no
-  role is refused. Their sign-in gives a session token (`cms_`, `ams_`) of 8 hours; programs use API tokens.
+  role is refused. Their sign-in gives a session token (`cms_`, `ams_`) of 8 hours; programs use API tokens. Both use
+  `coremesh.sso`, and write every sign-in to their audit log with the caller's address.
 - An application calling another uses an **API token of a service user** in the called application,
   with the least role that is enough: viewer, for reading and for analysis requests alike. The token is given in an environment variable (`CONTRACTMESH_RISKMESH_TOKEN`, etc.),
   never in a configuration file or on the command line.
@@ -180,6 +181,7 @@ under hash version 3 of its audit entries.
 | `coremesh.values` | checked vocabularies, dates and references to another application's records | same | standard library |
 | `coremesh.export` | CSV that a spreadsheet does not run as formulas | same | standard library |
 | `coremesh.http.correlation` | a correlation id on every request and answer, taken from the caller when valid | same | `coremesh[http]` |
+| `coremesh.sso` | single sign-on for an application without users: settings and the role map, session tokens in the application's own table, the login and callback routes, sign-ins written to its audit log with the caller's address | the same code in ContractMesh and AssuranceMesh 0.1 | `coremesh[sso]`: the OpenID Connect client, SQLAlchemy, FastAPI |
 
 Not in CoreMesh:
 - **Users and what each role may do**: each application owns its users and decides which role each of its
@@ -274,17 +276,13 @@ ContractMesh or AssuranceMesh, and RiskMesh refuses changes to them.
 
 ## 8. Not built, and not decided
 
-Built since 0.1 (in the applications; CoreMesh itself is unchanged):
+Built since 0.1:
 
-- Sign-in with an identity provider in ContractMesh and AssuranceMesh (3.4).
+- Sign-in with an identity provider in ContractMesh and AssuranceMesh (3.4), first as the same code in both, and
+  since CoreMesh 0.2 as `coremesh.sso`, which also writes each sign-in to the audit log with the caller's address.
 - The correlation id and `X-On-Behalf-Of` in RiskMesh (3.4, 3.5), and showing when RiskMesh last synced (3.6).
 - Control status with an analysis request: `request` in RiskMesh's `POST /api/simulations`, recorded with the run
   (3.3).
-
-Not built:
-
-- The single sign-on of ContractMesh and AssuranceMesh is the same code in both (`sso.py`, the two routes and the
-  session table). It belongs in CoreMesh once it has been in use, as `coremesh.sso` in 0.2.
 
 Not decided:
 
