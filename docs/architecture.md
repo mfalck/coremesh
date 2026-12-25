@@ -286,7 +286,6 @@ Built since 0.1:
 
 Not decided:
 
-- Control objectives and tasks with approval: which program owns which part is proposed in the
-  [roadmap](../ROADMAP.md).
+- Tasks with approval: which program owns which part is proposed in the [roadmap](../ROADMAP.md).
 - Audit retention: deleting from a hash chain breaks it, so it needs anchored segments.
 - Whether CoreMesh is published on PyPI.

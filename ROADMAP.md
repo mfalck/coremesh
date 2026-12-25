@@ -11,8 +11,8 @@ follow ISO 27001, and subcontractors run the operation. It can change, and nothi
 
 | Program | Built |
 |---|---|
-| ContractMesh | Contracts and their documents, requirements with versions, interpretation and applicability, mappings to controls, compliance conclusions on evidence, evidence with its reviews and corrections, gaps, activities and milestones, analysis requests to RiskMesh, suppliers, services and customers. Each point: [status](https://github.com/mfalck/contractmesh/blob/main/docs/status.md) |
-| AssuranceMesh | Controls with versions, where they are in place, tests, conclusions on design, implementation and operation, periods without proof, findings, assurance reports, evidence with its history. Each point: [status](https://github.com/mfalck/assurancemesh/blob/main/docs/status.md) |
+| ContractMesh | Contracts and their documents, requirements with versions, interpretation and applicability, mappings to controls and control objectives, compliance conclusions on evidence, evidence with its reviews and corrections, gaps, activities and milestones, analysis requests to RiskMesh, suppliers, services and customers. Each point: [status](https://github.com/mfalck/contractmesh/blob/main/docs/status.md) |
+| AssuranceMesh | Control objectives from a provision to a measurable target, with measurements and a conclusion; controls with versions, where they are in place, tests, conclusions on design, implementation and operation, periods without proof, findings, assurance reports, evidence with its history. Each point: [status](https://github.com/mfalck/assurancemesh/blob/main/docs/status.md) |
 | RiskMesh | The risk register, the calculation, appetite, decisions, insurance, KRIs, incidents, reports, and a synced copy of what the other two own |
 | CoreMesh | The audit chain, sign-in, roles and tokens, HTTP protection, and one command that starts the three on one computer |
 
@@ -20,9 +20,8 @@ follow ISO 27001, and subcontractors run the operation. It can change, and nothi
 
 | # | What | Where |
 |---|---|---|
-| 1 | **Control objectives.** From a provision (a contract's requirement, DORA, NIS2, ISO 27001) to a target that can be measured, the evidence that shows it, and who is responsible. Several controls can serve one objective, and one control several | ContractMesh has the requirement, AssuranceMesh the objective and its evidence |
-| 2 | **Tasks with approval.** Steps, deadlines and reminders for findings and gaps. Nobody approves their own work, each approval names the version approved, and a change afterwards needs a new one. A closed task changes no conclusion and no risk by itself | AssuranceMesh for findings, ContractMesh for gaps |
-| 3 | **Reports to read.** A risk register in Excel with the figures, and the customer report in Word | RiskMesh |
+| 1 | **Tasks with approval.** Steps, deadlines and reminders for findings and gaps. Nobody approves their own work, each approval names the version approved, and a change afterwards needs a new one. A closed task changes no conclusion and no risk by itself | AssuranceMesh for findings, ContractMesh for gaps |
+| 2 | **Reports to read.** A risk register in Excel with the figures, and the customer report in Word | RiskMesh |
 
 ## Security
 
