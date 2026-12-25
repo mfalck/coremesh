@@ -3,7 +3,7 @@
 I er it-leverandør for pensionsselskabet Nordlys Pension, som er omfattet af DORA. Driften ligger hos Fjordby Drift,
 der igen bruger Klippe Backup. Alt er opdigtet, så du kan ændre og slette frit.
 
-Der er **elleve ting galt med vilje**. Find dem, før du læser [facit](answers.da.md). Regn med en til to timer.
+Der er **tolv ting galt med vilje**. Find dem, før du læser [facit](answers.da.md). Regn med en til to timer.
 
 ## Kom i gang
 
@@ -19,7 +19,7 @@ forfra, så lav eksemplet igen i en ny mappe.
 | Program | Hvad det har |
 |---|---|
 | ContractMesh | Kundens krav (4.1–7.3) og de krav, I har stillet videre til Fjordby Drift (U-1.3–U-6.2) |
-| AssuranceMesh | Kontrollerne, testene, beviserne for hver måned, fundene og underleverandørens erklæring |
+| AssuranceMesh | Kontrolmålene, kontrollerne, testene, beviserne for hver måned, fundene og underleverandørens erklæring |
 | RiskMesh | Tre risici i kroner, leverandørerne, og det, der er hentet fra de to andre |
 
 ## 1. Hvad skal du se på først? (ContractMesh)
@@ -41,6 +41,9 @@ forfra, så lav eksemplet igen i en ny mappe.
 3. Åbn **Beviser**, og søg på `Lograpport`. Kontrollen er månedlig. Er der en rapport for hver måned?
 4. Find certifikatet under **Beviser**. Hvornår udløber det?
 5. Adgange skal gennemgås hvert halve år (kontrollen ADG-02). Kan I vise det for det seneste hele halvår?
+6. Åbn **Kontrolmål**. Hvert mål går fra en bestemmelse til noget, der kan måles. Hvilket er ikke opfyldt, hvilket er målt
+   uden for målet, efter at det blev konkluderet opfyldt, og hvilket er aldrig målt?
+7. Åbn krav 5.1 i ContractMesh. Hvad står der om kontrolmålet MAAL-01?
 
 ## 4. Hvad viser erklæringen? (AssuranceMesh)
 

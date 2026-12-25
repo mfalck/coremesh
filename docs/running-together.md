@@ -132,6 +132,7 @@ same `issuer|subject` in all three. Register ContractMesh and AssuranceMesh at t
 |---|---|
 | A supplier, service or customer | ContractMesh |
 | A service's redundancy, failover, outage cost | RiskMesh |
+| A control objective, its target, measurements and conclusion | AssuranceMesh |
 | A control, its implementation, a test, a finding, an assurance report | AssuranceMesh |
 | A control's effect on a risk, its cost and lifetime | RiskMesh |
 | A requirement, whether it is met, a gap, an activity | ContractMesh |

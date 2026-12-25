@@ -54,6 +54,16 @@ def test_the_assurance_side_has_its_faults(case):
         "DRI-04": [module.month(2)[0]], "ADG-02": [module.last_half_year()]}
 
 
+def test_the_objectives_have_their_faults(case):
+    o = case["am"].overview()
+    assert [x["key"] for x in o["objectives_missed_since"]] == ["MAAL-01"] and o["by_objective"]["MET"] == 1
+    assert [x["key"] for x in o["objectives_not_met"]] == ["MAAL-02"]
+    assert [x["key"] for x in o["objectives_not_assessed"]] == ["MAAL-03"]
+    look = {x["label"].split()[0]: x["why"] for x in case["cm"].dashboard("OEV")["controls_to_review"]}
+    assert look["MAAL-01"] == ["a measurement after the conclusion is off the target"]
+    assert look["MAAL-03"] == ["the conclusion on the objective: NOT_ASSESSED"]
+
+
 @pytest.mark.parametrize("today, start", [
     ("2026-12-24", "2026-01-01"), ("2027-01-01", "2026-07-01"), ("2027-06-30", "2026-07-01"),
     ("2027-07-01", "2027-01-01")])

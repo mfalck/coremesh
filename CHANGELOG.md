@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- The practice case has three control objectives, one of them measured off its target after it was concluded to be met,
+  and one never measured. It needs an AssuranceMesh and a ContractMesh that have control objectives.
+
 ### Documentation
 
 - `docs/getting-started.da.md`: installing the four programs on a Windows computer and using them for a first week, in

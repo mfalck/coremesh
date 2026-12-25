@@ -1,11 +1,11 @@
 # Facit til øvelsen
 
-De elleve ting, der er galt, og hvor de kan ses. Vurderingerne er forslag; andre kan være lige så gode.
+De tolv ting, der er galt, og hvor de kan ses. Vurderingerne er forslag; andre kan være lige så gode.
 
 | # | Hvad er galt | Hvor | Hvad du kan gøre |
 |---|---|---|---|
-| 1 | Krav 5.1 (daglig backup) står som opfyldt, men den seneste gendannelsestest fejlede bagefter: 11 timer mod 4 | ContractMesh, **Kræver handling** → Grundlaget er ændret; fund F-03 i AssuranceMesh | Vurdér kravet igen. Delvist opfyldt passer bedre, til en ny test er bestået |
-| 2 | Krav 7.3 (exitplan) har ingen kontrol og er ikke stillet videre til underleverandøren | ContractMesh, **Kræver handling** → Uden kontrol | Lav en kontrol, og få kravet med i aftalen med Fjordby Drift |
+| 1 | Krav 5.1 (daglig backup) står som opfyldt, men den seneste gendannelsestest fejlede bagefter: 11 timer mod 4 | ContractMesh, **Kræver handling** → Grundlaget er ændret; fund F-03 og kontrolmålet MAAL-01 i AssuranceMesh | Vurdér kravet igen. Delvist opfyldt passer bedre, til en ny test er bestået |
+| 2 | Krav 7.3 (exitplan) har ingen kontrol og er ikke stillet videre til underleverandøren | ContractMesh, **Kræver handling** → Uden kontrol eller kontrolmål | Lav en kontrol, og få kravet med i aftalen med Fjordby Drift |
 | 3 | Krav 6.3 (TLPT) har ingen ansvarlig, og det er ikke afklaret, om det gælder | ContractMesh, krav 6.3 | Spørg kunden, om den er udpeget, og giv kravet en ansvarlig |
 | 4 | Kunden skal underrettes inden 4 timer (6.1), men underleverandøren har 24 timer (U-5.1) | ContractMesh, krav 6.1, der viser ordlyden af begge. Programmet sammenligner ikke selv fristerne | Forhandl fristen ned, så der også er tid til jeres egen vurdering |
 | 5 | Lograpporten for én måned mangler (to måneder tilbage) | AssuranceMesh, **Kræver handling** og på kontrollen DRI-04 | Bed om rapporten, og find ud af, om loggene blev gennemgået |
@@ -15,9 +15,12 @@ De elleve ting, der er galt, og hvor de kan ses. Vurderingerne er forslag; andre
 | 9 | Fjordby Drifts ISO 27001-certifikat udløber om 20 dage | AssuranceMesh, **Kræver handling** og **Beviser** | Bed om det nye nu |
 | 10 | Fjordby Drift er kritisk, men har ingen exitplan, og den årlige gennemgang er overskredet | RiskMesh, **Tredjeparter** | Hold gennemgangen, og lav exitplanen sammen med nr. 2 |
 | 11 | Der er intet bevis for, at adgangene blev gennemgået i det seneste hele halvår (ADG-02, krav 5.5) | AssuranceMesh, **Kræver handling** og på kontrollen ADG-02 | Find ud af, om gennemgangen blev lavet. Blev den det, så registrer beviset med perioden; ellers få den lavet nu |
+| 12 | Kontrolmålet MAAL-03 (kunden får besked til tiden) er aldrig målt, og ingen har konkluderet på det | AssuranceMesh, **Kræver handling** og **Kontrolmål**; krav 6.1 i ContractMesh | Mål tiden ved den næste hændelse eller en øvelse, og hold resultatet op mod de 24 timer i nr. 4 |
 
 ## Svar på resten
 
+- **MAAL-01** står stadig som opfyldt, selv om den seneste måling er 11 timer: programmet ændrer ikke en konklusion, det
+  viser kun, at der er målt uden for målet bagefter. **MAAL-02** er sat til ikke opfyldt af et menneske: 85 % mod 95 %.
 - **4.1 og U-2.1** er i orden: underleverandøren varsler 90 dage før, og I skal varsle 60 dage før. **5.2 og U-4.2** har
   samme frister, så der er ingen luft, men de passer.
 - **Erklæringen kræver noget af jer selv:** I skal gennemgå egne brugeres adgange. Det er kontrollen ADG-02. Den

@@ -6,7 +6,7 @@ a pension company under DORA, its IT supplier (you), and the two subcontractors 
 
 Needs the three programs installed in the same Python. Writes only to the folder given, which must be new or empty.
 Everything in it is invented: names, companies, contracts and amounts. Dates are counted from the day it is run.
-Eleven things are wrong on purpose; exercise.da.md asks for them, and answers.da.md has them.
+Twelve things are wrong on purpose; exercise.da.md asks for them, and answers.da.md has them.
 """
 
 import datetime as dt
@@ -120,6 +120,22 @@ CONTROLS: List[Any] = [
      ["A.5.19", "A.5.22"], ["4.1", "4.2", "7.1"], False),
     ("LEV-02", "Gennemgang af erklæringer", "Underleverandørernes erklæringer læses: omfang, periode, undtagelser og de "
      "kontroller, vi selv skal have. Det sker, når en ny kommer.", "DETECTIVE", "AD_HOC", "Sikkerhedsansvarlig", ["A.5.22"], ["7.2"], False),
+]
+
+
+NIS2 = ("NIS2", "2022/2555")
+# key, title, what must be achieved, what is measured, comparison, target, unit, owner, DORA, NIS2, ISO 27001, controls,
+# requirement
+OBJECTIVES: List[Any] = [
+    ("MAAL-01", "Kundens systemer kan gendannes til tiden", "Efter et nedbrud er Pensionsudbetaling i drift igen inden "
+     "for den tid, kunden har fået lovet.", "Tiden i kvartalets gendannelsestest", "AT_MOST", 4, "timer",
+     "Driftsansvarlig", ["Art. 12"], ["Art. 21(2)(c)"], ["A.8.13"], ["DRI-01", "DRI-02"], "5.1"),
+    ("MAAL-02", "Høje sårbarheder rettes til tiden", "Høje sårbarheder er rettet inden 30 dage.",
+     "Andelen af månedens høje sårbarheder, der er rettet inden 30 dage", "AT_LEAST", 95, "%", "Driftsansvarlig",
+     ["Art. 9"], ["Art. 21(2)(e)"], ["A.8.8"], ["DRI-03"], "5.2"),
+    ("MAAL-03", "Kunden får besked til tiden", "Kunden får besked om en alvorlig hændelse inden for aftalens frist.",
+     "Den længste tid fra en alvorlig hændelse er opdaget, til kunden har fået besked", "AT_MOST", 4, "timer",
+     "Sikkerhedsansvarlig", ["Art. 30(3)(b)"], ["Art. 21(2)(b)"], ["A.5.24"], ["HAE-01"], "6.1"),
 ]
 
 
@@ -248,7 +264,19 @@ def fill_controls(am: Any, c: Dict[str, Any]) -> Dict[str, Any]:
     am.create_finding("F-02", "Adgange for fratrådte lukkes for sent", control_id=controls["ADG-02"].id,
                       report_id=report.id, source="ASSURANCE_REPORT", severity="MEDIUM", owner=None,
                       found_on=day(-60), due=day(45), description="Fra erklæringen: 4 af 25 fratrådte medarbejdere")
-    return {"controls": controls, "places": places, "last": last, "tested": tested, "works": works, "proof": proof,
+    objectives = {}
+    for key, title, statement, measure, comparison, target, unit, owner, dora, nis2, iso, serve, _ in OBJECTIVES:
+        objectives[key] = am.create_objective(
+            key, title, statement, measure, target, comparison=comparison, unit=unit, owner=owner,
+            control_ids=[controls[k].id for k in serve],
+            provisions=refs(iso, dora) + [{"framework": NIS2[0], "version": NIS2[1], "ref": r} for r in nis2])
+    start, end = month(2)
+    share = am.record_measurement("MAAL-02", 85, ME, period_start=start, period_end=end,
+                                  measured_on=late.performed_on, note="17 af 20", evidence_ids=[patches[0].id])
+    am.assess_objective("MAAL-02", "NOT_MET", "17 af 20 blev rettet til tiden", ME, measurement_ids=[share.id],
+                        assessed_on=late.performed_on, review_by=day(60))
+    # MAAL-03 has neither a measurement nor a conclusion
+    return {"objectives": objectives, "controls": controls, "places": places, "last": last, "tested": tested, "works": works, "proof": proof,
             "certificate": certificate, "report": report}
 
 
@@ -262,6 +290,15 @@ def conclude(cm: Any, am: Any, c: Dict[str, Any], a: Dict[str, Any], assurance: 
             cm.map_control(reqs[number].id, _app_ref("assurancemesh", "control", controls[key], f"{key} {title}"),
                            coverage="PARTIAL" if number in ("4.1", "4.2", "7.1") else "FULL",
                            rationale="Kontrollen gør det, kravet beder om", review="REVIEWED", reviewed_by=ME)
+    fast = am.record_measurement("MAAL-01", 2, ME, period_start=month(4)[0], period_end=month(4)[1],
+                                 measured_on=a["last"]["DRI-02"].performed_on, note="Ét system")
+    am.assess_objective("MAAL-01", "MET", "Gendannet på 2 timer", ME, measurement_ids=[fast.id],
+                        assessed_on=fast.measured_on, review_by=day(150))
+    for key, title, *_, number in OBJECTIVES:
+        cm.map_control(reqs[number].id, _app_ref("assurancemesh", "control_objective", a["objectives"][key],
+                                                 f"{key} {title}"),
+                       coverage="PARTIAL", rationale="Målet er det, kravet kan måles på", review="REVIEWED",
+                       reviewed_by=ME)
     for r in c["subs"].values():         # what the subcontractor owes us is followed up, not done, by us
         cm.map_control(r.id, _app_ref("assurancemesh", "control", controls["LEV-01"], "LEV-01 Opfølgning"),
                        kind="MONITORS", coverage="PARTIAL", rationale="Følges op på kvartalsmødet", review="REVIEWED",
@@ -285,6 +322,8 @@ def conclude(cm: Any, am: Any, c: Dict[str, Any], a: Dict[str, Any], assurance: 
                              review_by=day(150))
     # after the conclusion: this quarter's restore test fails, and nobody has looked at requirement 5.1 again
     failed = tested("DRI-02", 1, "FAILED", 1, 1, "Gendannelsen tog 11 timer. Kravet er 4 timer for Pensionsudbetaling")
+    am.record_measurement("MAAL-01", 11, ME, period_start=failed.period_start, period_end=failed.period_end,
+                          measured_on=failed.performed_on, note="Kravet er 4 timer")
     am.create_finding("F-03", "Gendannelse tager for lang tid", control_id=controls["DRI-02"].id, test_id=failed.id,
                       source="CONTROL_TEST", severity="HIGH", owner="Driftsansvarlig", found_on=failed.performed_on,
                       due=day(30), description="11 timer mod aftalt 4 timer")
