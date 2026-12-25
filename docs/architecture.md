@@ -283,9 +283,10 @@ Built since 0.1:
 - The correlation id and `X-On-Behalf-Of` in RiskMesh (3.4, 3.5), and showing when RiskMesh last synced (3.6).
 - Control status with an analysis request: `request` in RiskMesh's `POST /api/simulations`, recorded with the run
   (3.3).
+- Tasks with approval: AssuranceMesh owns the tasks of findings, and ContractMesh its activities for gaps. The rule is the
+  same in both: someone else approves, one version at a time, and nothing else changes by it.
 
 Not decided:
 
-- Tasks with approval: which program owns which part is proposed in the [roadmap](../ROADMAP.md).
 - Audit retention: deleting from a hash chain breaks it, so it needs anchored segments.
 - Whether CoreMesh is published on PyPI.

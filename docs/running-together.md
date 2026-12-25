@@ -109,6 +109,13 @@ Neither program does this by itself: use the Task Scheduler or cron. With login 
 an API token of an editor in `RISKMESH_TOKEN`. `riskmesh sync --last` says when each was last fetched, and the desktop
 program shows it at the bottom right.
 
+This lists the tasks for findings that are late, due within 14 days or waiting for approval. ContractMesh's dashboard has
+the same for gaps and activities:
+
+```powershell
+assurancemesh task list --days 14
+```
+
 A sync has one correlation id, which RiskMesh sends to the others and keeps in its own audit entries, with the person
 who ran it in `X-On-Behalf-Of`: look the id up in the three audit logs to follow it.
 

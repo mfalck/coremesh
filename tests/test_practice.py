@@ -54,6 +54,14 @@ def test_the_assurance_side_has_its_faults(case):
         "DRI-04": [module.month(2)[0]], "ADG-02": [module.last_half_year()]}
 
 
+def test_the_tasks_have_their_faults(case):
+    am = case["am"]
+    o = am.overview()
+    assert [x["key"] for x in o["tasks_overdue"]] == ["F-01/1"] and [x["key"] for x in o["tasks_soon"]] == ["F-03/2"]
+    assert [x["key"] for x in o["tasks_to_approve"]] == ["F-03/1"]
+    assert am.tasks("F-03")[0]["task"].evidence_ids == []
+
+
 def test_the_objectives_have_their_faults(case):
     o = case["am"].overview()
     assert [x["key"] for x in o["objectives_missed_since"]] == ["MAAL-01"] and o["by_objective"]["MET"] == 1

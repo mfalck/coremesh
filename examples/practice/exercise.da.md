@@ -3,7 +3,7 @@
 I er it-leverandør for pensionsselskabet Nordlys Pension, som er omfattet af DORA. Driften ligger hos Fjordby Drift,
 der igen bruger Klippe Backup. Alt er opdigtet, så du kan ændre og slette frit.
 
-Der er **tolv ting galt med vilje**. Find dem, før du læser [facit](answers.da.md). Regn med en til to timer.
+Der er **tretten ting galt med vilje**. Find dem, før du læser [facit](answers.da.md). Regn med en til to timer.
 
 ## Kom i gang
 
@@ -19,7 +19,7 @@ forfra, så lav eksemplet igen i en ny mappe.
 | Program | Hvad det har |
 |---|---|
 | ContractMesh | Kundens krav (4.1–7.3) og de krav, I har stillet videre til Fjordby Drift (U-1.3–U-6.2) |
-| AssuranceMesh | Kontrolmålene, kontrollerne, testene, beviserne for hver måned, fundene og underleverandørens erklæring |
+| AssuranceMesh | Kontrolmålene, kontrollerne, testene, beviserne for hver måned, fundene med deres opgaver og underleverandørens erklæring |
 | RiskMesh | Tre risici i kroner, leverandørerne, og det, der er hentet fra de to andre |
 
 ## 1. Hvad skal du se på først? (ContractMesh)
@@ -44,6 +44,7 @@ forfra, så lav eksemplet igen i en ny mappe.
 6. Åbn **Kontrolmål**. Hvert mål går fra en bestemmelse til noget, der kan måles. Hvilket er ikke opfyldt, hvilket er målt
    uden for målet, efter at det blev konkluderet opfyldt, og hvilket er aldrig målt?
 7. Åbn krav 5.1 i ContractMesh. Hvad står der om kontrolmålet MAAL-01?
+8. Åbn **Opgaver**. Én opgave er meldt udført og venter på godkendelse. Ville du godkende den?
 
 ## 4. Hvad viser erklæringen? (AssuranceMesh)
 
@@ -61,4 +62,6 @@ forfra, så lav eksemplet igen i en ny mappe.
 
 1. Vurdér krav 5.1 igen i ContractMesh, nu hvor gendannelsen tog 11 timer.
 2. Giv F-02 en ansvarlig og F-01 en ny frist. Skriv hvorfor.
-3. Skriv tre linjer til din leder: det vigtigste problem, hvad det kan koste, og hvad du foreslår.
+3. Tag stilling til opgaven F-03/1: tryk **Godkend…**, og godkend den, eller send den tilbage. Prøv også at godkende den
+   i navnet *Driftsansvarlig*. Hvad siger programmet?
+4. Skriv tre linjer til din leder: det vigtigste problem, hvad det kan koste, og hvad du foreslår.
