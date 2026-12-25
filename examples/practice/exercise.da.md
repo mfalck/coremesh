@@ -52,7 +52,7 @@ forfra, så lav eksemplet igen i en ny mappe.
 
 1. Åbn **Tredjeparter**. Hvad siger programmet om Fjordby Drift?
 2. Åbn **Risici**, og find de to, der kommer fra Fjordby Drift. Hvilken koster mest i et gennemsnitligt år?
-3. Kontrollen DRI-02, Test af gendannelse, fejlede (RiskMesh viser navnet, ikke nummeret). Hvilken risiko virker den på, og bør skønnet ændres?
+3. Kontrollen DRI-02, Test af gendannelse, fejlede. Hvilken risiko virker den på, og bør skønnet ændres?
 
 ## 6. Gør noget ved det
 
