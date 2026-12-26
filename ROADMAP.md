@@ -1,6 +1,6 @@
 # Roadmap for the four Mesh programs
 
-As of 25 December 2026. One list for RiskMesh, ContractMesh, AssuranceMesh and CoreMesh, so that something is planned
+As of 26 December 2026. One list for RiskMesh, ContractMesh, AssuranceMesh and CoreMesh, so that something is planned
 in one place and built in the program that owns it ([who owns what](docs/architecture.md#2-who-owns-what)). How the
 risk calculation goes on is in [RiskMesh's own roadmap](https://github.com/mfalck/riskmesh/blob/main/ROADMAP.md).
 
@@ -12,7 +12,7 @@ follow ISO 27001, and subcontractors run the operation. It can change, and nothi
 | Program | Built |
 |---|---|
 | ContractMesh | Contracts and their documents, requirements with versions, interpretation and applicability, mappings to controls and control objectives, compliance conclusions on evidence, evidence with its reviews and corrections, gaps, activities that someone else verifies, milestones, analysis requests to RiskMesh, suppliers, services and customers. Each point: [status](https://github.com/mfalck/contractmesh/blob/main/docs/status.md) |
-| AssuranceMesh | Control objectives from a provision to a measurable target, with measurements and a conclusion; controls with versions, where they are in place, tests, conclusions on design, implementation and operation, periods without proof, findings, their tasks with approval, assurance reports, evidence with its history. Each point: [status](https://github.com/mfalck/assurancemesh/blob/main/docs/status.md) |
+| AssuranceMesh | Policies with versions, approval and review dates, and exceptions that end; control objectives from a provision to a measurable target, with measurements and a conclusion; controls with versions, where they are in place, tests, conclusions on design, implementation and operation, periods without proof, findings, their tasks with approval, assurance reports, evidence with its history. Each point: [status](https://github.com/mfalck/assurancemesh/blob/main/docs/status.md) |
 | RiskMesh | The risk register, the calculation, appetite, decisions, insurance, KRIs, incidents, the reports for management (Word, PowerPoint) and for a customer (Word), a risk register to read in Excel, and a synced copy of what the other two own |
 | CoreMesh | The audit chain, sign-in, roles and tokens, HTTP protection, and one command that starts the three on one computer |
 
@@ -37,8 +37,6 @@ follow ISO 27001, and subcontractors run the operation. It can change, and nothi
 
 ## Later, not decided
 
-- **Policies** with versions, owners, approval and review dates, linked to control objectives, and exceptions that are
-  approved and limited in time.
 - **Rules checked automatically**, such as "no critical vulnerability open for more than 14 days". A source that is
   missing or old shows as unknown, never as met.
 - **Links to task systems** (OpenProject, Jira, ServiceNow) for those who already have one.

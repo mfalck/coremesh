@@ -3,7 +3,7 @@
 I er it-leverandør for pensionsselskabet Nordlys Pension, som er omfattet af DORA. Driften ligger hos Fjordby Drift,
 der igen bruger Klippe Backup. Alt er opdigtet, så du kan ændre og slette frit.
 
-Der er **tretten ting galt med vilje**. Find dem, før du læser [facit](answers.da.md). Regn med en til to timer.
+Der er **femten ting galt med vilje**. Find dem, før du læser [facit](answers.da.md). Regn med en til to timer.
 
 ## Kom i gang
 
@@ -16,10 +16,13 @@ py examples/practice/make_practice.py D:\oevelse
 Kommandoen skriver til sidst, hvordan du åbner de tre programmer. Brug et PowerShell-vindue til hvert. Vil du begynde
 forfra, så lav eksemplet igen i en ny mappe.
 
+Programmerne starter på engelsk. Opgaverne bruger de danske navne: Vælg *Dansk* nederst til venstre i ContractMesh og
+AssuranceMesh, og under *Help > Language…* i RiskMesh.
+
 | Program | Hvad det har |
 |---|---|
 | ContractMesh | Kundens krav (4.1–7.3) og de krav, I har stillet videre til Fjordby Drift (U-1.3–U-6.2) |
-| AssuranceMesh | Kontrolmålene, kontrollerne, testene, beviserne for hver måned, fundene med deres opgaver og underleverandørens erklæring |
+| AssuranceMesh | Politikkerne, kontrolmålene, kontrollerne, testene, beviserne for hver måned, fundene med deres opgaver og underleverandørens erklæring |
 | RiskMesh | Tre risici i kroner, leverandørerne, og det, der er hentet fra de to andre |
 
 ## 1. Hvad skal du se på først? (ContractMesh)
@@ -45,6 +48,9 @@ forfra, så lav eksemplet igen i en ny mappe.
    uden for målet, efter at det blev konkluderet opfyldt, og hvilket er aldrig målt?
 7. Åbn krav 5.1 i ContractMesh. Hvad står der om kontrolmålet MAAL-01?
 8. Åbn **Opgaver**. Én opgave er meldt udført og venter på godkendelse. Ville du godkende den?
+9. Åbn **Politikker**. Hvad lover den gældende version af POL-02 kunden, og hvad siger krav 6.1? Hvad mangler der, før
+   den nye version gælder?
+10. Åbn **Undtagelser**. Hvad er der sket med UND-01, og hvad gør I nu?
 
 ## 4. Hvad viser erklæringen? (AssuranceMesh)
 
@@ -64,4 +70,6 @@ forfra, så lav eksemplet igen i en ny mappe.
 2. Giv F-02 en ansvarlig og F-01 en ny frist. Skriv hvorfor.
 3. Tag stilling til opgaven F-03/1: tryk **Godkend…**, og godkend den, eller send den tilbage. Prøv også at godkende den
    i navnet *Driftsansvarlig*. Hvad siger programmet?
-4. Skriv tre linjer til din leder: det vigtigste problem, hvad det kan koste, og hvad du foreslår.
+4. Beslut om POL-02, version 2. Prøv først i navnet *Mig*, som har skrevet den. Prøv så i navnet *Direktør*, og sæt en
+   dato for næste gennemgang.
+5. Skriv tre linjer til din leder: det vigtigste problem, hvad det kan koste, og hvad du foreslår.

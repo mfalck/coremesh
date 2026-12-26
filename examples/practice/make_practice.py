@@ -279,6 +279,25 @@ def fill_controls(am: Any, c: Dict[str, Any]) -> Dict[str, Any]:
     am.assess_objective("MAAL-02", "NOT_MET", "17 af 20 blev rettet til tiden", ME, measurement_ids=[share.id],
                         assessed_on=late.performed_on, review_by=day(60))
     # MAAL-03 has neither a measurement nor a conclusion
+    am.create_policy(
+        "POL-01", "Adgangsstyring", "Sikkerhedschef",
+        "Privilegerede brugere logger på med to faktorer. Adgange gennemgås hvert halve år.",
+        "Dokumentarkivet: Adgangsstyring", "Sikkerhedschef", provisions=refs(["A.5.15", "A.8.2"], []),
+        control_ids=[controls[k].id for k in ("ADG-01", "ADG-02")])
+    am.decide_policy("POL-01", 1, "APPROVED", "Direktør", decided_on=day(-200), review_by=day(165))
+    am.request_exception(
+        "POL-01", "UND-01", "Driftskonsollen hos Fjordby Drift har ikke to faktorer", "Fjordby Drifts driftskonsol",
+        "Konsollen understøtter det ikke, før den er opgraderet", day(-12), "Driftsansvarlig", requested_on=day(-103),
+        risk="En stjålet adgangskode giver adgang til driften af begge services",
+        measures="Konsollen kan kun nås fra driftsnettet", control_ids=[controls["ADG-01"].id])
+    am.decide_exception("UND-01", "APPROVED", "Sikkerhedschef", "Kun i tre måneder", decided_on=day(-102))
+    am.create_policy(
+        "POL-02", "Underretning om hændelser", "Servicechef",
+        "Kunden får besked inden 24 timer efter en større hændelse.", "Dokumentarkivet: Hændelser", "Servicechef",
+        provisions=refs(["A.5.24", "A.5.26"], []), objective_ids=[objectives["MAAL-03"].id])
+    am.decide_policy("POL-02", 1, "APPROVED", "Direktør", decided_on=day(-300), review_by=day(65))
+    am.revise_policy("POL-02", "Kundens krav 6.1 er 4 timer", ME,
+                     requires="Kunden får besked inden 4 timer efter en større hændelse.")
     return {"objectives": objectives, "controls": controls, "places": places, "last": last, "tested": tested, "works": works, "proof": proof,
             "certificate": certificate, "report": report}
 
