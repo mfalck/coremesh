@@ -104,8 +104,8 @@ laver det, der mangler, og åbner alle tre programmer:
 cd "$HOME\mesh"; .\venv\Scripts\python.exe coremesh\tools\start_mesh.py data
 ```
 
-1. I RiskMesh: vælg dansk under *Help > Language…*, hvis det står på engelsk. Opret så
-   en enhed under *Organisation*. Det er den, kontroller og services lægges i.
+1. Programmerne starter på engelsk. Vælg *Dansk* nederst til venstre i ContractMesh og AssuranceMesh, og under
+   *Help > Language…* i RiskMesh. De husker det. Opret så i RiskMesh en enhed under *Organisation*. Det er den, kontroller og services lægges i.
 2. Luk alle tre programmer.
 3. Start igen med enhedens navn, og få samtidig en fil at dobbeltklikke på:
 

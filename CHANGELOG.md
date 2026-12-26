@@ -4,6 +4,8 @@
 
 ### Added
 
+- The practice case has two policies, one with a new version that nobody has approved, and an exception that has lapsed. It
+  needs an AssuranceMesh that has policies.
 - The practice case has tasks for two of its findings: one is late, and one is said to be done with nothing that shows it.
   It needs an AssuranceMesh that has tasks.
 - The practice case has three control objectives, one of them measured off its target after it was concluded to be met,

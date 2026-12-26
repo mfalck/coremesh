@@ -62,6 +62,15 @@ def test_the_tasks_have_their_faults(case):
     assert am.tasks("F-03")[0]["task"].evidence_ids == []
 
 
+def test_the_policies_have_their_faults(case):
+    am = case["am"]
+    o = am.overview()
+    assert [x["key"] for x in o["exceptions_expired"]] == ["UND-01"] and o["exceptions"] == 0
+    assert [x["key"] for x in o["policies_to_approve"]] == ["POL-02"] and o["policies_review_overdue"] == []
+    p = am.policy_status("POL-02")
+    assert p["in_force"] == 1 and "24 timer" in p["requires"]
+
+
 def test_the_objectives_have_their_faults(case):
     o = case["am"].overview()
     assert [x["key"] for x in o["objectives_missed_since"]] == ["MAAL-01"] and o["by_objective"]["MET"] == 1

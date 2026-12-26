@@ -1,6 +1,6 @@
 # Facit til øvelsen
 
-De tretten ting, der er galt, og hvor de kan ses. Vurderingerne er forslag; andre kan være lige så gode.
+De femten ting, der er galt, og hvor de kan ses. Vurderingerne er forslag; andre kan være lige så gode.
 
 | # | Hvad er galt | Hvor | Hvad du kan gøre |
 |---|---|---|---|
@@ -17,6 +17,8 @@ De tretten ting, der er galt, og hvor de kan ses. Vurderingerne er forslag; andr
 | 11 | Der er intet bevis for, at adgangene blev gennemgået i det seneste hele halvår (ADG-02, krav 5.5) | AssuranceMesh, **Kræver handling** og på kontrollen ADG-02 | Find ud af, om gennemgangen blev lavet. Blev den det, så registrer beviset med perioden; ellers få den lavet nu |
 | 12 | Kontrolmålet MAAL-03 (kunden får besked til tiden) er aldrig målt, og ingen har konkluderet på det | AssuranceMesh, **Kræver handling** og **Kontrolmål**; krav 6.1 i ContractMesh | Mål tiden ved den næste hændelse eller en øvelse, og hold resultatet op mod de 24 timer i nr. 4 |
 | 13 | Opgaven F-03/1 (flyt backuppen) er meldt udført, men der er intet bevis: kun underleverandørens ord | AssuranceMesh, **Kræver handling** og **Opgaver** | Send den tilbage med en begrundelse, eller vent med at godkende den, til en ny test (F-03/2) viser, at gendannelsen tager højst 4 timer |
+| 14 | Undtagelsen UND-01 (driftskonsollen uden to faktorer) udløb for 12 dage siden, og ingen har fulgt op | AssuranceMesh, **Kræver handling** og **Undtagelser**; også på kontrollen ADG-01 | Spørg, om konsollen er opgraderet. Er den det, så afslut undtagelsen; ellers forlæng den, og få en anden til at godkende |
+| 15 | Den gældende POL-02 lover kunden besked inden 24 timer, men kravet er 4 (6.1). Den nye version er skrevet, men ikke godkendt | AssuranceMesh, **Kræver handling** og **Politikker** | Få en anden end forfatteren til at godkende version 2 |
 
 ## Svar på resten
 
@@ -24,6 +26,8 @@ De tretten ting, der er galt, og hvor de kan ses. Vurderingerne er forslag; andr
   viser kun, at der er målt uden for målet bagefter. **MAAL-02** er sat til ikke opfyldt af et menneske: 85 % mod 95 %.
 - **Opgaver:** Den, der udførte en opgave, kan ikke godkende den. En godkendt opgave lukker ikke fundet, og kontrollen
   DRI-02 virker heller ikke af den grund: det kræver en ny test og din konklusion.
+- **Undtagelser:** En undtagelse udløber af sig selv, og mere tid er en ny undtagelse, som en anden skal godkende. Den
+  ændrer ikke konklusionen på kontrollen: ADG-01 virker ikke bedre, fordi afvigelsen er tilladt.
 - **4.1 og U-2.1** er i orden: underleverandøren varsler 90 dage før, og I skal varsle 60 dage før. **5.2 og U-4.2** har
   samme frister, så der er ingen luft, men de passer.
 - **Erklæringen kræver noget af jer selv:** I skal gennemgå egne brugeres adgange. Det er kontrollen ADG-02. Den
