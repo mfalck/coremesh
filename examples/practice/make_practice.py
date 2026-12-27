@@ -298,6 +298,15 @@ def fill_controls(am: Any, c: Dict[str, Any]) -> Dict[str, Any]:
     am.decide_policy("POL-02", 1, "APPROVED", "Direktør", decided_on=day(-300), review_by=day(65))
     am.revise_policy("POL-02", "Kundens krav 6.1 er 4 timer", ME,
                      requires="Kunden får besked inden 4 timer efter en større hændelse.")
+    # rules: one is met, two are not, and one cannot be answered
+    am.create_rule("REGEL-01", "Høje sårbarheder rettes hurtigt", "FINDINGS_OPEN", "Driftsansvarlig", 14,
+                   severity="HIGH", fresh_days=45, control_ids=["DRI-03"], why="Kundens krav 5.2")
+    am.create_rule("REGEL-02", "Backup er dokumenteret", "PROOF_AGE", "Driftsansvarlig", 45,
+                   control_ids=["DRI-01"], why="Kundens krav 5.1")
+    am.create_rule("REGEL-03", "Erklæringen er ny nok", "REPORT_AGE", "Kontraktansvarlig", 365,
+                   control_ids=["DRI-05", "ADG-01"], why="Driften ligger hos Fjordby Drift")
+    am.create_rule("REGEL-04", "Kunden får besked til tiden", "OBJECTIVE_TARGET", "Sikkerhedsansvarlig", 180,
+                   objective_id="MAAL-03", why="Kundens krav 6.1")
     return {"objectives": objectives, "controls": controls, "places": places, "last": last, "tested": tested, "works": works, "proof": proof,
             "certificate": certificate, "report": report}
 

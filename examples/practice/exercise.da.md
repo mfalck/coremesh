@@ -22,7 +22,7 @@ AssuranceMesh, og under *Help > Language…* i RiskMesh.
 | Program | Hvad det har |
 |---|---|
 | ContractMesh | Kundens krav (4.1–7.3) og de krav, I har stillet videre til Fjordby Drift (U-1.3–U-6.2) |
-| AssuranceMesh | Politikkerne, kontrolmålene, kontrollerne, testene, beviserne for hver måned, fundene med deres opgaver og underleverandørens erklæring |
+| AssuranceMesh | Politikkerne, kontrolmålene, reglerne, kontrollerne, testene, beviserne for hver måned, fundene med deres opgaver og underleverandørens erklæring |
 | RiskMesh | Tre risici i kroner, leverandørerne, og det, der er hentet fra de to andre |
 
 ## 1. Hvad skal du se på først? (ContractMesh)
@@ -51,12 +51,14 @@ AssuranceMesh, og under *Help > Language…* i RiskMesh.
 9. Åbn **Politikker**. Hvad lover den gældende version af POL-02 kunden, og hvad siger krav 6.1? Hvad mangler der, før
    den nye version gælder?
 10. Åbn **Undtagelser**. Hvad er der sket med UND-01, og hvad gør I nu?
+11. Åbn **Regler**. Hvilke to er ikke opfyldt, og hvilken er ukendt? Hvorfor er den ukendt og ikke bare opfyldt?
 
 ## 4. Hvad viser erklæringen? (AssuranceMesh)
 
 1. Åbn **Erklæringer**, og læs ISAE 3402-erklæringen: konklusion, periode, undtagelser og det, der er holdt udenfor.
 2. Kan I bruge den som bevis for backup (krav 5.1)?
 3. Tryk **Gennemgå**, og skriv din konklusion. Hvad skal I selv gøre, for at erklæringen holder?
+4. Åbn **Regler** igen. Hvad svarer REGEL-03 nu, og hvorfor?
 
 ## 5. Hvad betyder det i kroner? (RiskMesh)
 

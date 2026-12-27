@@ -4,6 +4,8 @@
 
 ### Added
 
+- The practice case has four rules that AssuranceMesh checks: one is met, two are not, and one cannot be answered. It needs
+  an AssuranceMesh that has rules.
 - The practice case has two policies, one with a new version that nobody has approved, and an exception that has lapsed. It
   needs an AssuranceMesh that has policies.
 - The practice case has tasks for two of its findings: one is late, and one is said to be done with nothing that shows it.
