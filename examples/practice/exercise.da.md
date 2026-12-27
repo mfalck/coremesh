@@ -22,7 +22,7 @@ AssuranceMesh, og under *Help > Language…* i RiskMesh.
 | Program | Hvad det har |
 |---|---|
 | ContractMesh | Kundens krav (4.1–7.3) og de krav, I har stillet videre til Fjordby Drift (U-1.3–U-6.2) |
-| AssuranceMesh | Politikkerne, kontrolmålene, reglerne, kontrollerne, testene, beviserne for hver måned, fundene med deres opgaver og underleverandørens erklæring |
+| AssuranceMesh | Politikkerne, kontrolmålene, reglerne, kontrollerne, testene, beviserne for hver måned, fundene med deres opgaver, sårbarhedsscanningerne og underleverandørens erklæring |
 | RiskMesh | Tre risici i kroner, leverandørerne, og det, der er hentet fra de to andre |
 
 ## 1. Hvad skal du se på først? (ContractMesh)
@@ -51,7 +51,12 @@ AssuranceMesh, og under *Help > Language…* i RiskMesh.
 9. Åbn **Politikker**. Hvad lover den gældende version af POL-02 kunden, og hvad siger krav 6.1? Hvad mangler der, før
    den nye version gælder?
 10. Åbn **Undtagelser**. Hvad er der sket med UND-01, og hvad gør I nu?
-11. Åbn **Regler**. Hvilke to er ikke opfyldt, og hvilken er ukendt? Hvorfor er den ukendt og ikke bare opfyldt?
+11. Åbn **Regler**. Hvilke to er ikke opfyldt, og hvilke to er ukendte? Hvorfor er de ukendte og ikke bare
+    opfyldt?
+
+12. Åbn **Sårbarhedsscanninger**, vælg *Fjordby Drift, servere*, og tryk **Næste scanning…**. Vælg `scanning-2.csv` i
+    øvelsens mappe, skriv datoen for i dag, og sæt hak ved, at den dækkede alt. Læs, hvad der sker, før du gemmer.
+13. Åbn **Regler** igen. Hvad svarer REGEL-05 nu? Hvilken sårbarhed er skyld i det, og hvorfor tæller den kritiske ikke?
 
 ## 4. Hvad viser erklæringen? (AssuranceMesh)
 

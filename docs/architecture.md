@@ -41,6 +41,7 @@ that the others work with the last data they fetched from it.
 | `ControlEvent` (test results, failures) | AssuranceMesh: control tests | The failure rate it calculates from the fetched test results |
 | `Finding` | AssuranceMesh | A copy, brought up to date by `riskmesh sync` |
 | `AssuranceReport`, deviations, CUECs | AssuranceMesh | A copy of what AssuranceMesh records; what RiskMesh adds for its own analysis (SOC 2 criteria, the subservice suppliers it knows, the bridge letter, the tested controls read from the PDF) |
+| Vulnerability scans | *Not moved.* AssuranceMesh reads scans too, and answers whether vulnerabilities are fixed in time | Its own import, for KRIs and drivers |
 | `ApplicabilityDecision`, framework catalogue, SoA | *Not moved.* | All of it. AssuranceMesh keeps each control's framework references, and ContractMesh the applicability of contractual requirements |
 | `Supplier` (tier, contract dates, LEI, company number, exit plan, data locations, subcontractors) | ContractMesh | The supplier's **modelling** parameters, keyed by the ContractMesh supplier id |
 | `Customer` (sector, regulations, penalties, caps, DORA role) | ContractMesh | The customer's own loss per outage hour, an estimate |

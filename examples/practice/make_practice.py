@@ -139,6 +139,17 @@ OBJECTIVES: List[Any] = [
 ]
 
 
+SCAN_HEADER = b"Host;Plugin ID;Name;Risk;CVE;First Found\n"
+
+
+def next_scan() -> bytes:
+    """The scan that the reader imports: one high vulnerability is open for too long, and one is new."""
+    rows = (("srv-07", 20007, "Self-signed certificate", "Low", "", 90),
+            ("srv-03", 20003, "Outdated web server", "High", "CVE-2026-0001", 36),
+            ("srv-12", 20012, "Missing security update", "Critical", "CVE-2026-0002", 5))
+    return SCAN_HEADER + b"".join(";".join(map(str, (*row, day(-found)))).encode() + b"\n" for *row, found in rows)
+
+
 def _app_ref(app: str, kind: str, obj: Any, label: str) -> Dict[str, str]:
     return {"app": app, "type": kind, "id": obj.id, "label": label}
 
@@ -200,6 +211,7 @@ def fill_contracts(cm: Any) -> Dict[str, Any]:
 
 def fill_controls(am: Any, c: Dict[str, Any]) -> Dict[str, Any]:
     """The controls, the proof that they ran, the subcontractors' reports and the findings."""
+    from assurancemesh import read_scan
     supplier = _app_ref("contractmesh", "supplier", c["ops"], c["ops"].name)
     controls, places, last = {}, {}, {}
     for key, title, text, kind, frequency, owner, iso, _, outside in CONTROLS:
@@ -307,6 +319,12 @@ def fill_controls(am: Any, c: Dict[str, Any]) -> Dict[str, Any]:
                    control_ids=["DRI-05", "ADG-01"], why="Driften ligger hos Fjordby Drift")
     am.create_rule("REGEL-04", "Kunden får besked til tiden", "OBJECTIVE_TARGET", "Sikkerhedsansvarlig", 180,
                    objective_id="MAAL-03", why="Kundens krav 6.1")
+    # the newest scan here is too old; the next one lies in the folder, for the reader to import
+    am.store_scan(read_scan.read(SCAN_HEADER + b"srv-07;20007;Self-signed certificate;Low;;" +
+                                 str(day(-90)).encode() + b"\n", "scanning-1.csv"),
+                  "Fjordby Drift, servere", day(-40), complete=True, control_ids=["DRI-03"])
+    am.create_rule("REGEL-05", "Sårbarheder på serverne rettes til tiden", "VULNERABILITIES_OPEN", "Driftsansvarlig", 30,
+                   severity="HIGH", fresh_days=35, control_ids=["DRI-03"], why="Kundens krav 5.2")
     return {"objectives": objectives, "controls": controls, "places": places, "last": last, "tested": tested, "works": works, "proof": proof,
             "certificate": certificate, "report": report}
 
@@ -446,6 +464,7 @@ def make(folder: Path) -> Dict[str, Any]:
     risks = fill_risks(rm, unit, a)
     cm.link_risk(_app_ref("riskmesh", "risk", risks["ransomware"], risks["ransomware"].name), gap_id=c["gap"].id,
                  rationale="Åbne sårbarheder gør et angreb lettere")
+    (folder / "scanning-2.csv").write_bytes(next_scan())
     (folder / "riskmesh.toml").write_text(
         '[storage]\nbackend = "json"\njson_path = "riskmesh.json"\n\n[scoring]\ncurrency = "DKK"\n\n'
         '[ui]\nlanguage = "da"\n\n[integration]\ncontractmesh_url = "http://127.0.0.1:8100"\n'
@@ -460,7 +479,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 2
     folder = Path(args[0]).resolve()
     make(folder)
-    print(f"Made in {folder}: contractmesh.db, assurancemesh.db, riskmesh.json and riskmesh.toml.")
+    print(f"Made in {folder}: contractmesh.db, assurancemesh.db, riskmesh.json, riskmesh.toml and"
+          " scanning-2.csv, which the exercise imports.")
     print("Open them (each line in its own PowerShell window):")
     for name in ("contractmesh", "assurancemesh"):
         print(f"  $env:{name.upper()}_DB = '{folder / (name + '.db')}'; py -m {name}.cli gui --language da")

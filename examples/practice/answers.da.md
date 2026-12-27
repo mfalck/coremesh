@@ -29,7 +29,11 @@ De femten ting, der er galt, og hvor de kan ses. Vurderingerne er forslag; andre
 - **Regler:** REGEL-01 er ikke opfyldt på grund af F-01 (nr. 6). REGEL-03 er ikke opfyldt, fordi erklæringen ikke er
   gennemgået (nr. 7); når du har gennemgået den, er reglen opfyldt, uden at nogen har rettet i den. REGEL-04 er ukendt, for
   MAAL-03 er aldrig målt (nr. 12): programmet kalder ikke noget opfyldt, når intet viser det. REGEL-02 er opfyldt.
+  REGEL-05 er ukendt, fordi den nyeste scanning er 40 dage gammel, og reglen højst tillader 35.
   En regel ændrer ingen konklusion. Den siger kun, hvor du skal se efter.
+- **Scanningen:** Når `scanning-2.csv` er gemt, er REGEL-05 ikke opfyldt: "Outdated web server" på srv-03 har været åben i
+  36 dage, og krav 5.2 giver 30. Den kritiske på srv-12 er kun 5 dage gammel, så den tæller ikke endnu. Hold det op mod
+  F-01: det er samme problem, nu vist af scanneren selv.
 - **Undtagelser:** En undtagelse udløber af sig selv, og mere tid er en ny undtagelse, som en anden skal godkende. Den
   ændrer ikke konklusionen på kontrollen: ADG-01 virker ikke bedre, fordi afvigelsen er tilladt.
 - **4.1 og U-2.1** er i orden: underleverandøren varsler 90 dage før, og I skal varsle 60 dage før. **5.2 og U-4.2** har
