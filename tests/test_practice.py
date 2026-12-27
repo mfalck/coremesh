@@ -71,6 +71,12 @@ def test_the_policies_have_their_faults(case):
     assert p["in_force"] == 1 and "24 timer" in p["requires"]
 
 
+def test_the_rules_answer_as_the_exercise_says(case):
+    answers = {x["key"]: (x["outcome"], [r["code"] for r in x["reasons"]]) for x in case["am"].rules()}
+    assert answers == {"REGEL-01": ("NOT_MET", ["FINDING_LATE"]), "REGEL-02": ("MET", []),
+                       "REGEL-03": ("NOT_MET", ["NO_REPORT", "NO_REPORT"]), "REGEL-04": ("UNKNOWN", ["NO_MEASUREMENT"])}
+
+
 def test_the_objectives_have_their_faults(case):
     o = case["am"].overview()
     assert [x["key"] for x in o["objectives_missed_since"]] == ["MAAL-01"] and o["by_objective"]["MET"] == 1
