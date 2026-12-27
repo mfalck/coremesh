@@ -74,7 +74,8 @@ def test_the_policies_have_their_faults(case):
 def test_the_rules_answer_as_the_exercise_says(case):
     answers = {x["key"]: (x["outcome"], [r["code"] for r in x["reasons"]]) for x in case["am"].rules()}
     assert answers == {"REGEL-01": ("NOT_MET", ["FINDING_LATE"]), "REGEL-02": ("MET", []),
-                       "REGEL-03": ("NOT_MET", ["NO_REPORT", "NO_REPORT"]), "REGEL-04": ("UNKNOWN", ["NO_MEASUREMENT"])}
+                       "REGEL-03": ("NOT_MET", ["NO_REPORT", "NO_REPORT"]), "REGEL-04": ("UNKNOWN", ["NO_MEASUREMENT"]),
+                       "REGEL-05": ("UNKNOWN", ["SCAN_OLD"])}
 
 
 def test_the_objectives_have_their_faults(case):
@@ -102,6 +103,19 @@ def test_the_risk_side_has_its_faults(case):
     assert any("overdue" in f for f in found) and any("exit plan" in f for f in found)
     risks = rm.simulation_report(engine="monte_carlo")["risks"]
     assert len(risks) == 3 and all(r["mean"] > 0 for r in risks)
+
+
+def test_the_next_scan_changes_the_answer(tmp_path):
+    from assurancemesh import read_scan
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        am = load().make(tmp_path / "case")["am"]
+    file = read_scan.read((tmp_path / "case" / "scanning-2.csv").read_bytes(), "scanning-2.csv")
+    x = am.store_scan(file, "Fjordby Drift, servere", load().TODAY, complete=True)
+    assert (x["new"], x["still_open"], x["fixed"]) == (2, 1, 0)
+    status = am.rule("REGEL-05")["status"]
+    assert status["outcome"] == "NOT_MET" and len(status["reasons"]) == 1
+    assert (status["reasons"][0]["count"], status["reasons"][0]["days"]) == (1, 36)
 
 
 def test_nothing_is_overwritten_and_the_audit_trails_hold(case, tmp_path):

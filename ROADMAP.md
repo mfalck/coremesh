@@ -12,7 +12,7 @@ follow ISO 27001, and subcontractors run the operation. It can change, and nothi
 | Program | Built |
 |---|---|
 | ContractMesh | Contracts and their documents, requirements with versions, interpretation and applicability, mappings to controls and control objectives, compliance conclusions on evidence, evidence with its reviews and corrections, gaps, activities that someone else verifies, milestones, analysis requests to RiskMesh, suppliers, services and customers. Each point: [status](https://github.com/mfalck/contractmesh/blob/main/docs/status.md) |
-| AssuranceMesh | Policies with versions, approval and review dates, and exceptions that end; control objectives from a provision to a measurable target, with measurements and a conclusion; rules that are checked automatically, where missing or old data shows as unknown; controls with versions, where they are in place, tests, conclusions on design, implementation and operation, periods without proof, findings, their tasks with approval, assurance reports, evidence with its history. Each point: [status](https://github.com/mfalck/assurancemesh/blob/main/docs/status.md) |
+| AssuranceMesh | Policies with versions, approval and review dates, and exceptions that end; control objectives from a provision to a measurable target, with measurements and a conclusion; rules that are checked automatically, where missing or old data shows as unknown; vulnerability scans followed from one to the next; controls with versions, where they are in place, tests, conclusions on design, implementation and operation, periods without proof, findings, their tasks with approval, assurance reports, evidence with its history. Each point: [status](https://github.com/mfalck/assurancemesh/blob/main/docs/status.md) |
 | RiskMesh | The risk register, the calculation, appetite, decisions, insurance, KRIs, incidents, the reports for management (Word, PowerPoint) and for a customer (Word), which the customer can fetch itself once it is released, a risk register to read in Excel, and a synced copy of what the other two own |
 | CoreMesh | The audit chain, sign-in, roles and tokens, HTTP protection, and one command that starts the three on one computer |
 
@@ -35,8 +35,10 @@ Nothing is decided yet. What is left is under *Security* and *Later*, and in Ris
 
 ## Later, not decided
 
-- **Figures for the rules straight from other systems**, such as a vulnerability scanner. Today they are recorded by hand,
-  imported from Excel or sent over the API.
+- **Fetching from other systems**, such as a vulnerability scanner's own API. Today its export is imported as a file, or a
+  script sends it over the API.
+- **One import of a scan for both programs.** RiskMesh reads scans for its KRIs, and AssuranceMesh for its rules, each from
+  the file.
 - **Links to task systems** (OpenProject, Jira, ServiceNow) for those who already have one.
 - **Documents imported into requirements** from Word or PDF. Today it is Excel.
 - **CoreMesh on PyPI.**

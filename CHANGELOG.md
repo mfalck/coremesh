@@ -4,6 +4,8 @@
 
 ### Added
 
+- The practice case has a vulnerability scan that is too old, a file with the next one to import, and a fifth rule that it
+  answers. It needs an AssuranceMesh that has vulnerability scans.
 - The practice case has four rules that AssuranceMesh checks: one is met, two are not, and one cannot be answered. It needs
   an AssuranceMesh that has rules.
 - The practice case has two policies, one with a new version that nobody has approved, and an exception that has lapsed. It
