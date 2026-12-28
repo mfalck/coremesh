@@ -1,4 +1,4 @@
-"""Exports that are safe to open: a CSV cell is never run as a spreadsheet formula."""
+"""Exports that are safe to open: a CSV cell is never run as a spreadsheet formula, and never split in two."""
 
 import csv
 import datetime as dt
@@ -15,8 +15,11 @@ def cell(value: Any) -> str:
 
 
 def csv_text(rows: List[Dict[str, Any]], columns: Iterable[str]) -> str:
+    """Every cell in quotes: a spreadsheet that separates with ; (Danish and German Excel) would otherwise split a text
+    with a ; in it, and what comes after it could be a formula."""
     buffer = io.StringIO()
-    writer = csv.DictWriter(buffer, fieldnames=list(columns), extrasaction="ignore", lineterminator="\n")
+    writer = csv.DictWriter(buffer, fieldnames=list(columns), extrasaction="ignore", lineterminator="\n",
+                            quoting=csv.QUOTE_ALL)
     writer.writeheader()
     for row in rows:
         writer.writerow({k: cell(v) for k, v in row.items()})

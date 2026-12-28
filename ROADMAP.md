@@ -18,31 +18,11 @@ follow ISO 27001, and subcontractors run the operation. It can change, and nothi
 
 ## Next
 
-From a review of the four programs in December 2026. What gave a wrong figure or conclusion is corrected. This is what is
-left between and in ContractMesh, AssuranceMesh and CoreMesh; for RiskMesh it is in its own roadmap. First what a customer
-or an auditor will ask about:
+What a review of the four programs in December 2026 found is corrected. Left from it:
 
-1. **What a requirement rests on, followed further** (ContractMesh)
-   - A requirement is flagged when the evidence behind a control's conclusion is weak or has lapsed. AssuranceMesh shows it;
-     ContractMesh does not read it yet.
-   - A requirement is flagged when the subcontractor's requirement or the contract document it depends on changes.
-   - One end date for a contract and its supplier, instead of two that can differ.
-2. **Exports that stand alone** (all three): the date, period, place, missing periods and reservations beside each
-   conclusion, and missing periods passed on to the other two programs.
-3. **How a sample was chosen** (AssuranceMesh): the method, tolerable share, confidence and source of the population kept with
-   the test, and a passed test needs at least one item.
-4. **Assurance reports** (AssuranceMesh)
-   - Reservations, exceptions, carve-outs and type 1 reports are named in the answer of a rule about reports.
-   - Bridge letters and the controls the report expects of us (CUEC), with a link that survives a change of the wording.
-   - Every review of a report is kept, as for evidence.
-5. **What needs attention as the first page** in all three, with the same word for the same thing in each.
-
-Smaller:
-
-- AssuranceMesh shows when the same login recorded both sides of an approval.
-- Large scans are imported without holding up others who write.
-- CSV exports are checked in Excel with Danish settings.
-- The practice case: one way to write a reference to DORA, and a recovery point that its backups can keep.
+- **A release of CoreMesh**, so that the other three write CSV files that Danish Excel does not split. They pin a released
+  version.
+- **CSV exports tried in Excel** with Danish settings, once they use it.
 
 ## Security
 

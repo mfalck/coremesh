@@ -50,9 +50,9 @@ def refs(iso: List[str], dora: List[str]) -> List[Dict[str, str]]:
 # number, title, wording, category, priority, owner, days after commencement, the subcontractors' term (or None)
 REQUIREMENTS: List[Any] = [
     ("4.1", "Drift og placering af data", "Leverandøren oplyser, hvor ydelserne drives, og hvor data opbevares, og "
-     "varsler ændringer 60 dage før.", "DORA art. 30, stk. 2", "HIGH", "Kontraktansvarlig", None, "U-2.1"),
+     "varsler ændringer 60 dage før.", "DORA Art. 30(2)(b)", "HIGH", "Kontraktansvarlig", None, "U-2.1"),
     ("4.2", "Brug af underleverandører", "Leverandøren hæfter for sine underleverandører og sikrer, at kravene i dette "
-     "bilag også gælder for dem.", "DORA art. 30, stk. 2", "HIGH", "Kontraktansvarlig", None, "U-1.3"),
+     "bilag også gælder for dem.", "DORA Art. 30(2)(a)", "HIGH", "Kontraktansvarlig", None, "U-1.3"),
     ("5.1", "Daglig backup", "Kundens data sikkerhedskopieres hver dag. Gendannelse testes mindst hvert kvartal, og "
      "resultatet dokumenteres.", "Drift", "CRITICAL", "Driftsansvarlig", 30, "U-4.1"),
     ("5.2", "Rettelse af sårbarheder", "Kritiske sårbarheder rettes inden 14 dage og høje inden 30 dage.", "Drift",
@@ -66,17 +66,17 @@ REQUIREMENTS: List[Any] = [
     ("5.6", "Ændringer", "Ændringer i produktion er godkendt og testet, før de sættes i drift.", "Drift", "MEDIUM",
      "Driftsansvarlig", None, "U-4.6"),
     ("6.1", "Underretning om hændelser", "Leverandøren underretter kunden om alvorlige it-hændelser senest 4 timer "
-     "efter, at de er opdaget.", "DORA art. 30, stk. 3", "CRITICAL", "Sikkerhedsansvarlig", None, "U-5.1"),
+     "efter, at de er opdaget.", "DORA Art. 30(3)(b)", "CRITICAL", "Sikkerhedsansvarlig", None, "U-5.1"),
     ("6.2", "Beredskab", "Beredskabsplaner testes mindst én gang om året sammen med de underleverandører, der har "
-     "betydning for ydelsen.", "DORA art. 30, stk. 3", "HIGH", "Driftsansvarlig", 180, "U-5.2"),
+     "betydning for ydelsen.", "DORA Art. 30(3)(c)", "HIGH", "Driftsansvarlig", 180, "U-5.2"),
     ("6.3", "Trusselsbaseret penetrationstest", "Leverandøren deltager i kundens trusselsbaserede penetrationstest "
-     "(TLPT), når kunden er omfattet af den.", "DORA art. 30, stk. 3", "MEDIUM", None, None, None),
+     "(TLPT), når kunden er omfattet af den.", "DORA Art. 30(3)(d)", "MEDIUM", None, None, None),
     ("7.1", "Ret til revision", "Kunden, dens revisor og myndighederne har ret til adgang, inspektion og revision, også "
-     "hos underleverandører.", "DORA art. 30, stk. 3", "HIGH", "Kontraktansvarlig", None, "U-6.1"),
+     "hos underleverandører.", "DORA Art. 30(3)(e)", "HIGH", "Kontraktansvarlig", None, "U-6.1"),
     ("7.2", "Årlig erklæring", "Leverandøren afleverer hvert år en revisorerklæring, der dækker de ydelser, kunden "
      "bruger.", "Dokumentation", "HIGH", "Sikkerhedsansvarlig", None, "U-6.2"),
     ("7.3", "Exitplan", "Leverandøren har en testet exitplan, så kunden kan flytte ydelserne uden afbrydelse.",
-     "DORA art. 30, stk. 3", "HIGH", "Kontraktansvarlig", 365, None),
+     "DORA Art. 30(3)(f)", "HIGH", "Kontraktansvarlig", 365, None),
 ]
 
 SUB_TERMS = {
@@ -169,10 +169,10 @@ def fill_contracts(cm: Any) -> Dict[str, Any]:
     customer = cm.create_party(Customer, name="Nordlys Pension (opdigtet)", sector="Pension",
                                regulations=["DORA", "GDPR"], critical_function=True, account_owner="Kontraktansvarlig")
     payout = cm.create_party(Service, name="Pensionsudbetaling", criticality="CRITICAL", supplier_ids=[ops.id],
-                             rto_hours=4, rpo_hours=1, description="Beregner og udbetaler pension",
+                             rto_hours=4, rpo_hours=24, description="Beregner og udbetaler pension",
                              delivered_by="Kundedrift", owner="Driftsansvarlig", data_locations=["Danmark"])
     portal = cm.create_party(Service, name="Medlemsportal", criticality="HIGH", supplier_ids=[ops.id], rto_hours=8,
-                             rpo_hours=4, description="Medlemmernes adgang til deres pension",
+                             rpo_hours=24, description="Medlemmernes adgang til deres pension",
                              delivered_by="Kundedrift", owner="Driftsansvarlig", data_locations=["Danmark"])
     main = cm.create_contract("OEV", "K-1", "Driftsaftale med Nordlys Pension", customer_id=customer.id,
                               status="ACTIVE", effective_date=day(-240), expiration_date=day(1200))
@@ -215,7 +215,8 @@ def fill_controls(am: Any, c: Dict[str, Any]) -> Dict[str, Any]:
     supplier = _app_ref("contractmesh", "supplier", c["ops"], c["ops"].name)
     controls, places, last = {}, {}, {}
     for key, title, text, kind, frequency, owner, iso, _, outside in CONTROLS:
-        dora = {"HAE-01": ["30(3)(b)"], "BER-01": ["30(3)(c)"], "LEV-01": ["30(2)(a)", "30(3)(e)"]}.get(key, [])
+        dora = {"HAE-01": ["Art. 30(3)(b)"], "BER-01": ["Art. 30(3)(c)"],
+                "LEV-01": ["Art. 30(2)(a)", "Art. 30(2)(b)", "Art. 30(3)(e)"]}.get(key, [])
         x = controls[key] = am.create_control(key, title, text, kind=kind, frequency=frequency, owner=owner,
                                               framework_refs=refs(iso, dora))
         places[key] = am.add_implementation(
