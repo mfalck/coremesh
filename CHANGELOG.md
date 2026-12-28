@@ -2,10 +2,13 @@
 
 ## Unreleased
 
+## 0.2.1 - 2026-12-28
+
 ### Corrected
 
-- `coremesh.export.csv_text` puts every cell in quotes. A spreadsheet that separates with `;`, as Danish Excel does, split a
-  text with a `;` in it, and what came after it could run as a formula.
+- `coremesh.export.cell` also puts a `'` before what would become a formula inside a text. A spreadsheet that separates with
+  `;`, as Danish Excel does, splits a comma-separated file at every `;` and line break, also inside quotes, so
+  `a;=1+1;b` became one. Tried in Excel with Danish settings.
 - The practice case: the recovery point is 24 hours, which its daily backup can keep, and references to DORA are written one
   way and name the letter, e.g. `Art. 30(2)(b)`.
 

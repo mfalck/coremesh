@@ -104,5 +104,9 @@ def test_a_csv_cell_is_never_a_formula():
     from coremesh.export import cell, csv_text
     assert [cell(v) for v in ("=1+1", "+1", "-2", "@SUM(A1)", "ok", None, dt.date(2026, 1, 2))] == \
         ["'=1+1", "'+1", "'-2", "'@SUM(A1)", "ok", "", "2026-01-02"]
-    assert csv_text([{"a": "=x", "b": 1, "c": "dropped"}], ["a", "b"]) == '"a","b"\n"\'=x","1"\n'
-    assert csv_text([{"a": "note;=x"}], ["a"]) == '"a"\n"note;=x"\n'
+    assert csv_text([{"a": "=x", "b": 1, "c": "dropped"}], ["a", "b"]) == "a,b\n'=x,1\n"
+    # Danish Excel splits at ; and at line breaks, also inside quotes
+    assert cell("a;=1+1;b") == "a;'=1+1;b" and cell('a; "=1+1;b') == "a; \"'=1+1;b"
+    assert cell("a\n=1+1") == "a\n'=1+1" and cell("a;-1+1") == "a;'-1+1" and cell("a\n- cmd|x!A0") == "a\n'- cmd|x!A0"
+    for harmless in ("a;b", "one\n- two\n- three", "x = 1; y = 2", "a-b", "b@example.test; c@example.test"):
+        assert cell(harmless) == harmless
