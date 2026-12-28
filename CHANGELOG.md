@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+
+- `tools/mesh_report.py`: one report across the three programs, as Word or Excel, in English or Danish. For each requirement
+  the controls, the proof for a period, the open findings and the risks, and what is missing or not known. It only reads
+  (`docs/report.md`).
+
 ## 0.2.1 - 2026-12-28
 
 ### Corrected
