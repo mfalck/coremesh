@@ -4,6 +4,8 @@
 
 ### Added
 
+- The practice case asks whether its three estimates are from before or after the controls, and the guide explains it. It
+  needs a RiskMesh that asks.
 - The practice case has a vulnerability scan that is too old, a file with the next one to import, and a fifth rule that it
   answers. It needs an AssuranceMesh that has vulnerability scans.
 - The practice case has four rules that AssuranceMesh checks: one is met, two are not, and one cannot be answered. It needs

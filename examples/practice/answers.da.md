@@ -40,6 +40,9 @@ De femten ting, der er galt, og hvor de kan ses. Vurderingerne er forslag; andre
   samme frister, så der er ingen luft, men de passer.
 - **Erklæringen kræver noget af jer selv:** I skal gennemgå egne brugeres adgange. Det er kontrollen ADG-02. Den
   mangler bevis for det seneste halvår (nr. 11), og der er ikke konkluderet på, om den virker.
+- **Før eller efter kontroller:** Når du svarer *Før kontrollerne* for alle tre risici, falder det forventede tab fra cirka
+  507.000 til cirka 256.000 kr. om året. Tallet bygger på, at kontrollerne virker, som I har skrevet. To af dem har
+  problemer (nr. 1 og 6), så det er et bedste bud, ikke et bevis.
 - **DRI-02** virker på "Langt nedbrud hos underleverandør". Den er sat til at fjerne 40 % af tabet ved et nedbrud. Når
   gendannelsen tager 11 timer, er det svært at forsvare; prøv at sætte den ned, og se, hvad tallet bliver.
 - **Kroner:** Beløbene er opdigtede. Brug dem til at øve dig i at sammenligne, ikke som pejlemærke for din egen kunde.
