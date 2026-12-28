@@ -68,8 +68,10 @@ AssuranceMesh, og under *Help > Language…* i RiskMesh.
 ## 5. Hvad betyder det i kroner? (RiskMesh)
 
 1. Åbn **Tredjeparter**. Hvad siger programmet om Fjordby Drift?
-2. Åbn **Risici**, og find de to, der kommer fra Fjordby Drift. Hvilken koster mest i et gennemsnitligt år?
-3. Kontrollen DRI-02, Test af gendannelse, fejlede. Hvilken risiko virker den på, og bør skønnet ændres?
+2. Åbn **Beslutninger**, og tryk **Før eller efter kontroller…**. De tre estimater er fra før kontrollerne. Hvad sker der
+   med tabet, når du svarer det?
+3. Åbn **Risici**, og find de to, der kommer fra Fjordby Drift. Hvilken koster mest i et gennemsnitligt år?
+4. Kontrollen DRI-02, Test af gendannelse, fejlede. Hvilken risiko virker den på, og bør skønnet ændres?
 
 ## 6. Gør noget ved det
 

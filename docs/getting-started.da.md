@@ -201,8 +201,12 @@ manglede bevis for på dag 2 og 3.
 3. Skriv, hvor estimaterne kommer fra.
 4. Knyt kontrollerne til risikoen under *Kontroller*, og angiv, hvor stor en del af
    hændelserne eller tabet de fjerner.
-5. Vælg *Analyse > Kør*.
-6. Skal andre læse listen, så vælg *Risikoregister…* på siden *Risici*. Du får et
+5. Programmet spørger, om dit estimat er fra **før** kontrollerne eller **med dem på plads**.
+   Svar *Før kontrollerne*, hvis du har vurderet risikoen, som om de ikke fandtes. Så regnes
+   deres virkning med. Indtil du svarer, er den ikke med i tallene. Du kan svare senere på
+   siden *Beslutninger* med *Før eller efter kontroller…*.
+6. Vælg *Analyse > Kør*.
+7. Skal andre læse listen, så vælg *Risikoregister…* på siden *Risici*. Du får et
    Excel-ark med ejer, kontroller og tal. Det er kun til læsning og er internt.
    Til kunden er der *Tredjeparter > Kunderapport…* i Word. Læs den, før du sender den.
 
