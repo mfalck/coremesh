@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Corrected
+
+- `coremesh.export.csv_text` puts every cell in quotes. A spreadsheet that separates with `;`, as Danish Excel does, split a
+  text with a `;` in it, and what came after it could run as a formula.
+- The practice case: the recovery point is 24 hours, which its daily backup can keep, and references to DORA are written one
+  way and name the letter, e.g. `Art. 30(2)(b)`.
+
 ### Added
 
 - The practice case says why two approvals of policies are recorded long after they were given. AssuranceMesh now asks for
