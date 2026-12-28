@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "coremesh"
-version = "0.2.0"
+version = "0.2.1"
 description = "Shared building blocks for the Mesh applications: HTTP hardening, OpenID Connect, a tamper-evident audit chain"
 readme = "README.md"
 license = "Apache-2.0"
