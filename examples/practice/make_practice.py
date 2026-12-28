@@ -296,7 +296,8 @@ def fill_controls(am: Any, c: Dict[str, Any]) -> Dict[str, Any]:
         "Privilegerede brugere logger på med to faktorer. Adgange gennemgås hvert halve år.",
         "Dokumentarkivet: Adgangsstyring", "Sikkerhedschef", provisions=refs(["A.5.15", "A.8.2"], []),
         control_ids=[controls[k].id for k in ("ADG-01", "ADG-02")])
-    am.decide_policy("POL-01", 1, "APPROVED", "Direktør", decided_on=day(-200), review_by=day(165))
+    am.decide_policy("POL-01", 1, "APPROVED", "Direktør", decided_on=day(-200), review_by=day(165),
+                     comment="Godkendt før programmet blev taget i brug")
     am.request_exception(
         "POL-01", "UND-01", "Driftskonsollen hos Fjordby Drift har ikke to faktorer", "Fjordby Drifts driftskonsol",
         "Konsollen understøtter det ikke, før den er opgraderet", day(-12), "Driftsansvarlig", requested_on=day(-103),
@@ -307,7 +308,8 @@ def fill_controls(am: Any, c: Dict[str, Any]) -> Dict[str, Any]:
         "POL-02", "Underretning om hændelser", "Servicechef",
         "Kunden får besked inden 24 timer efter en større hændelse.", "Dokumentarkivet: Hændelser", "Servicechef",
         provisions=refs(["A.5.24", "A.5.26"], []), objective_ids=[objectives["MAAL-03"].id])
-    am.decide_policy("POL-02", 1, "APPROVED", "Direktør", decided_on=day(-300), review_by=day(65))
+    am.decide_policy("POL-02", 1, "APPROVED", "Direktør", decided_on=day(-300), review_by=day(65),
+                     comment="Godkendt før programmet blev taget i brug")
     am.revise_policy("POL-02", "Kundens krav 6.1 er 4 timer", ME,
                      requires="Kunden får besked inden 4 timer efter en større hændelse.")
     # rules: one is met, two are not, and one cannot be answered

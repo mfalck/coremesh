@@ -4,6 +4,8 @@
 
 ### Added
 
+- The practice case says why two approvals of policies are recorded long after they were given. AssuranceMesh now asks for
+  it.
 - The practice case asks whether its three estimates are from before or after the controls, and the guide explains it. It
   needs a RiskMesh that asks.
 - The practice case has a vulnerability scan that is too old, a file with the next one to import, and a fifth rule that it
