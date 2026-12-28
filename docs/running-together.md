@@ -43,6 +43,11 @@ From an empty Windows computer, in Danish: [getting-started.da.md](getting-start
 folder above a clone called `riskmesh`: Python then takes that folder for the program (`cannot import name
 '__version__'`). Call the clone something else.
 
+## One report
+
+`tools/mesh_report.py` makes one report from the three: requirements, controls, proof for a period, findings and risks.
+See [report.md](report.md).
+
 ## Set up
 
 On one computer, with a Python environment for each program. The addresses are the defaults. Between computers, use

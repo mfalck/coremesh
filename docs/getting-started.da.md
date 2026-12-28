@@ -240,6 +240,20 @@ $env:CONTRACTMESH_DB = "$m\data\contractmesh.db"; $env:ASSURANCEMESH_DB = "$m\da
 Kopiér alle linjerne ind på én gang. Filerne lægges i `mesh\backup`. De er lige så
 følsomme som dine data. Kopiér dem til et godkendt sted.
 
+## Lav en samlet rapport
+
+Rapporten viser for hvert krav: kontrollerne, dokumentationen for perioden, åbne
+fund og risici - og hvad der mangler. Luk RiskMesh først. Ret projektets navn og
+perioden:
+
+```powershell
+cd "$HOME\mesh"; .\venv\Scripts\python.exe coremesh\tools\mesh_report.py data --project PILOT --period 2027-Q1 --out rapport.docx rapport.xlsx --language da
+```
+
+Filerne ligger i `mesh`. Læs dem, før du sender dem videre: fundene står med jeres
+egne ord. Til en kunde: tilføj `--contract` med kontraktens nummer og
+`--without-risks`. Resten står i [report.md](report.md) (på engelsk).
+
 ## Hent nye versioner
 
 Luk programmerne, og tag en kopi af mappen `mesh\data`. Kør så:
