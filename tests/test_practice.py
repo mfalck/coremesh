@@ -37,6 +37,11 @@ def test_the_contract_side_has_its_faults(case):
     assert rows["6.3"]["applicability"] == "PENDING_CLARIFICATION"
     texts = {k: cm.requirement(r["requirement"].id)["versions"][-1].text for k, r in rows.items()}
     assert "4 timer" in texts["6.1"] and "24 timer" in texts["U-5.1"]
+    chain, = cm.subcontractors("OEV")["suppliers"]
+    states = {r["key"]: r["state"] for r in chain["requirements"]}
+    assert [k for k, s in states.items() if s == "LOOSER"] == ["6.1"] and states["4.1"] == "PASSED_ON"
+    assert [k for k, s in states.items() if s == "NOT_PASSED_ON"] == ["6.3", "7.3"]
+    assert [c["key"] for c in chain["ends_before"]] == ["K-1"]
 
 
 def test_the_assurance_side_has_its_faults(case):

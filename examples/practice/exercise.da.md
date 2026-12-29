@@ -36,6 +36,8 @@ AssuranceMesh, og under *Help > Language…* i RiskMesh.
 1. Åbn krav 6.1, og læs fristen. Under *Afhænger af U-5.1* står det, underleverandøren har lovet jer.
 2. Kan I overholde kundens frist, hvis hændelsen sker hos underleverandøren?
 3. Sammenlign på samme måde 4.1 med U-2.1 og 5.2 med U-4.2. Er de i orden?
+4. Åbn **Underleverandører**. Dér er det sammenlignet for jer. Hvad er løsere, end I har lovet, hvilke krav er ikke
+   stillet videre, og hvilken kontrakt slutter først?
 
 ## 3. Virker kontrollerne, og kan I vise det? (AssuranceMesh)
 

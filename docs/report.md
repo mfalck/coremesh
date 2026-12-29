@@ -12,6 +12,12 @@ py tools/mesh_report.py D:\mesh-data --project P1 --period 2026-Q4 --out report.
 - `--language da`: in Danish.
 - `--without-risks`: leaves RiskMesh and its figures out.
 
+It ends with **each subcontractor**, gathered from the three programs: what the customers require against what it has
+promised, the controls it runs with their proof and findings, its assurance reports and what they leave out, its own
+subcontractors, the exit plan, the services and customers that rest on it, and the risks. It is not in a report on one
+contract (`--contract`), which may go to a customer. It needs a ContractMesh that compares limits; with an earlier one the
+report says that it is not known.
+
 **It only reads.** It has no database and no figures of its own. It starts the programs' servers on the data in the folder
 for as long as it reads, with tokens that can only read and are revoked at the end. That tokens were made and revoked is
 written in the audit logs of ContractMesh and AssuranceMesh, and is all that is written there. ContractMesh and
@@ -36,6 +42,8 @@ py tools/mesh_report.py --contractmesh https://... --assurancemesh https://... -
   AssuranceMesh knows was not carried out is named, for periods that are over.
 - A yearly control is not said to lack proof in a quarter if it has some from the year before it; the date of the latest is
   given. The same goes for other controls that run less often than the period is long.
+- **That a subcontractor's limit is loose is only said when both are written as figures** in ContractMesh. Requirements that
+  are passed on without figures are listed, so that someone reads both.
 - **What is missing or not known is said**, on the requirement and in one list. Open findings on controls that are not in the
   report are listed at the end, so that none is lost.
 - Each program's audit log is read before and after. If something was changed meanwhile, everything is read again. The

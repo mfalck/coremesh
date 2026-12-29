@@ -243,7 +243,8 @@ følsomme som dine data. Kopiér dem til et godkendt sted.
 ## Lav en samlet rapport
 
 Rapporten viser for hvert krav: kontrollerne, dokumentationen for perioden, åbne
-fund og risici - og hvad der mangler. Luk RiskMesh først. Ret projektets navn og
+fund og risici - og hvad der mangler. Til sidst samler den hver underleverandør:
+hvad den har lovet mod det, I har lovet kunden, dens kontroller og erklæringer. Luk RiskMesh først. Ret projektets navn og
 perioden:
 
 ```powershell

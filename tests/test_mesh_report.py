@@ -45,7 +45,7 @@ def case(*, frequency="MONTHLY", works=None, evidence=(), tests=(), findings=(),
     return {"project": {"key": "P", "name": "Pension"}, "contracts": [{"id": "k1", "key": "K-1", "name": "Drift"}],
             "contract": None, "requirements": [r], "details": {"r1": {"mappings": [m], "gaps": [], "risks": []}},
             "contract_evidence": [], "status": {"c1": status}, "controls": {"c1": {
-                "control": {"frequency": frequency}, "evidence": list(evidence), "tests": list(tests),
+                "control": {"frequency": frequency}, "implementations": [], "evidence": list(evidence), "tests": list(tests),
                 "missing_periods": list(missing)}},
             "objectives": {}, "findings": list(findings), "reports": list(reports), "risks": list(risks),
             "risk_controls": [{"id": "c1", "risk_ids": ["x1"]}] if risk_controls is None else risk_controls,
@@ -162,6 +162,58 @@ def test_a_finding_on_nothing_in_the_report_is_not_left_out():
     assert [f["key"] for f in mesh.build(case(findings=[other]), Q4, TODAY)["other_findings"]] == ["F-9"]
 
 
+def chain(**more):
+    x = {"supplier": {"id": "s1", "name": "Fjordby", "tier": "CRITICAL"}, "contracts": [{"key": "U-1"}], "in_force": True,
+         "until": "2027-06-30", "ends_before": [{"key": "K-1"}], "subcontractors": [{"id": "s2", "name": "Klippe"}],
+         "next_review": "2026-12-01", "exit_plan": False, "exit_tested": None, "requirements": [
+             {"key": "6.1", "title": "Notice", "state": "LOOSER", "passed_on_to": [{"key": "U-5.1"}], "not_needed": None,
+              "comparisons": [{"what": "Notice", "ours": {"comparison": "AT_MOST", "value": 4, "unit": "HOURS"},
+                               "theirs": {"comparison": "AT_MOST", "value": 24, "unit": "HOURS"}}]},
+             {"key": "7.3", "title": "Exit", "state": "NOT_NEEDED", "passed_on_to": [], "comparisons": [],
+              "not_needed": {"reason": "Ours only"}}], **more}
+    x["counts"] = {s: sum(r["state"] == s for r in x["requirements"]) for s in files.STATE_ORDER}
+    return {"chain": {"suppliers": [x]}, "services": [{"id": "v1", "name": "Payroll", "supplier_ids": ["s1"]}],
+            "customers": [{"id": "k", "name": "Nordlys"}], "agreements": [{"customer_id": "k", "service_ids": ["v1"]}],
+            "shared": [{"name": "Same team", "reason": "One team", "supplier_id": "s1"}]}
+
+
+def assurance_report(**more):
+    return {"title": "ISAE 3402", "subject": {"id": "s1"}, "opinion": "UNQUALIFIED", "report_type": "TYPE_2",
+            "period_start": "2026-01-01", "period_end": "2026-12-31", "bridge_until": None, "carve_outs": None,
+            "reviewed_on": "2027-01-05", "reviewed_by": "Ida", "exceptions": [], "control_ids": [], **more}
+
+
+def subcontractor(more=None, **parts):
+    data = {**case(**parts), **chain(**(more or {}))}
+    data["controls"]["c1"]["implementations"] = [{"supplier": {"id": "s1"}, "state": "IMPLEMENTED"}]
+    x, = mesh.build(data, Q4, TODAY)["subcontractors"]
+    return x, dict(x["notes"])
+
+
+def test_a_subcontractor_is_gathered_from_the_three_programs():
+    x, said = subcontractor(reports=[assurance_report()], evidence=[proof()])
+    assert x["services"] == ["Payroll"] and x["customers"] == ["Nordlys"] and x["shared"][0]["name"] == "Same team"
+    assert [c["label"] for c in x["controls"]] == ["C-1 Backup"] and x["controls"][0]["proof"]
+    assert said == {"SUB_ENDS_FIRST": "K-1", "SUB_LOOSER": "6.1", "SUB_REVIEW_LATE": "2026-12-01", "SUB_NO_EXIT": "",
+                    "SUB_CHAIN_NO_REPORT": "Klippe"}
+
+
+def test_what_an_assurance_report_does_not_cover_is_said():
+    assert "SUB_NO_REPORT" in subcontractor()[1]
+    old = assurance_report(period_end="2026-09-30", reviewed_on=None, carve_outs="Klippe")
+    said = subcontractor(reports=[old])[1]
+    assert said["SUB_REPORT_ENDED"] == "2026-09-30" and said["SUB_CARVED_OUT"] == "Klippe"
+    assert said["SUB_REPORT_UNREVIEWED"] == "ISAE 3402"
+    assert "SUB_REPORT_ENDED" not in subcontractor(reports=[{**old, "bridge_until": "2026-12-31"}])[1]
+
+
+def test_subcontractors_are_not_in_a_report_on_one_contract_and_an_older_contractmesh_is_said():
+    report = mesh.build(case(), Q4, TODAY)
+    assert report["subcontractors"] is None and report["chain_unknown"]
+    report = mesh.build({**case(), "contract": {"id": "k1", "key": "K-1", "name": "Drift"}}, Q4, TODAY)
+    assert report["subcontractors"] is None and not report["chain_unknown"]
+
+
 @pytest.mark.parametrize("language", ["en", "da"])
 def test_every_note_and_value_has_a_text_and_both_files_can_be_read(language):
     texts = files.TEXTS[language]
@@ -169,7 +221,8 @@ def test_every_note_and_value_has_a_text_and_both_files_can_be_read(language):
     source = (ROOT / "tools" / "mesh_report.py").read_text(encoding="utf-8")
     codes = set(re.findall(r'\(\("([A-Z_]+)", ', source)) | {"PROOF_EARLIER", "NO_PROOF", "MAPPING_FLAGGED"}
     assert len(codes) > 20 and {f"n_{c}" for c in codes} == {k for k in texts if k.startswith("n_")}
-    report = mesh.build(case(evidence=[proof(title="a & b <c>\x00")]), Q4, TODAY)
+    report = mesh.build({**case(evidence=[proof(title="a & b <c>\x00")]), **chain()}, Q4, TODAY)
+    pytest.importorskip("openpyxl").load_workbook(io.BytesIO(files.to_excel(report, language)))
     with zipfile.ZipFile(io.BytesIO(files.to_word(report, language))) as z:
         for name in z.namelist():
             ElementTree.fromstring(z.read(name))
@@ -247,7 +300,9 @@ def test_the_practice_case_from_the_command_to_the_files(tmp_path, monkeypatch, 
     assert "lets in one program at a time" in capsys.readouterr().err and not (tmp_path / "no.docx").exists()
     assert mesh.main([*call, str(tmp_path / "customer.docx"), "--without-risks"]) == 0
     with zipfile.ZipFile(tmp_path / "customer.docx") as z:
-        assert "RiskMesh" not in z.read("word/document.xml").decode("utf-8")
+        text = z.read("word/document.xml").decode("utf-8")
+        assert "RiskMesh" not in text and "It has promised less than we have: 6.1" in text
+        assert "Requirements that are not passed on to it: 6.3, 7.3" in text
     made["rm"].repo.close()
     before = (folder / "riskmesh.json").read_bytes()
     kept = []
@@ -265,6 +320,7 @@ def test_the_practice_case_from_the_command_to_the_files(tmp_path, monkeypatch, 
     assert ("CONCLUSION_FLAGGED", "") in rows["5.1"]["notes"] and ("NO_CONTROL", "") in rows["7.3"]["notes"]
     assert [n[0] for n in rows["6.2"]["controls"][0]["notes"]] == ["PROOF_EARLIER"]
     assert kept[0]["synced"] and len(kept[0]["risks"]) == 3
+    assert kept[0]["subcontractors"] is None and kept[0]["contract"]                    # it may go to the customer
     for program in ("contractmesh", "assurancemesh"):
         with sqlite3.connect(folder / f"{program}.db") as c:
             tokens = c.execute("select role, revoked from api_tokens where name like 'report-%'").fetchall()
