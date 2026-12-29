@@ -26,7 +26,7 @@ What a review of the four programs in December 2026 found is corrected. Left fro
 - **Risks that are only linked to a gap** in the report across the three programs. ContractMesh does not give that link to
   others yet.
 
-- **Limits as figures from Excel.** They are written by hand on each requirement, and a contract can have hundreds.
+- **Links to the subcontractors' requirements from Excel.** Each is made by hand, and a contract can have hundreds.
 
 ## Security
 
