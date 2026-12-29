@@ -59,6 +59,31 @@ TEXTS: Dict[str, Dict[str, str]] = {"en": {
     "EXPIRED": "expired", "PASSED": "passed", "PASSED_WITH_EXCEPTIONS": "passed with exceptions", "FAILED": "failed",
     "UNQUALIFIED": "unqualified opinion", "QUALIFIED": "qualified opinion", "ADVERSE": "adverse opinion",
     "DISCLAIMER": "no opinion given", "ON_TARGET": "on target", "OFF_TARGET": "off target",
+    # subcontractors
+    "subcontractors": "Subcontractors", "subcontractor": "Subcontractor", "no_subcontractors": "There are none.",
+    "chain_unknown": "Not known: this ContractMesh does not compare with the subcontractors' contracts.",
+    "tier": "Importance", "contract_until": "Contract until", "no_end": "no end date", "not_in_force": "none in force",
+    "next_review": "Next review", "exit": "Exit plan", "exit_tested": "Yes, tested {}", "exit_untested": "Yes, not tested",
+    "own_subs": "Its own subcontractors", "services": "Services that use it", "customers": "Customers behind them",
+    "passed_on": "What the customers require, and what it has promised", "limits": "Limits: ours / theirs",
+    "theirs": "Theirs", "its_controls": "Controls it runs", "its_reports": "Its assurance reports",
+    "opinion": "Opinion", "covers": "Covers", "left_out": "Left out", "exceptions": "Exceptions",
+    "shared": "Controls that share a weakness at it", "no_figure": "no figure",
+    "LOOSER": "Looser than ours", "NOT_PASSED_ON": "Not passed on", "UNCLEAR": "Cannot be compared",
+    "NO_FIGURES": "Passed on, no figures", "NO_MARGIN": "Same as ours, no margin", "PASSED_ON": "Passed on, with margin",
+    "NOT_NEEDED": "Need not be passed on", "IMPORTANT": "Important", "STANDARD": "Standard",
+    "AT_MOST": "at most {}", "AT_LEAST": "at least {}", "MINUTES": "minutes", "HOURS": "hours", "DAYS": "days",
+    "WORKING_DAYS": "working days", "WEEKS": "weeks", "MONTHS": "months", "YEARS": "years", "PERCENT": "%",
+    "n_SUB_NO_CONTRACT": "No contract with it is in force", "n_SUB_ENDS_FIRST": "Its contract ends before the customer's",
+    "n_SUB_LOOSER": "It has promised less than we have", "n_SUB_NOT_PASSED_ON": "Requirements that are not passed on to it",
+    "n_SUB_UNCLEAR": "Limits that cannot be compared", "n_SUB_NO_FIGURES": "Passed on without figures; read both",
+    "n_SUB_REVIEW_LATE": "It should have been reviewed", "n_SUB_NO_EXIT": "There is no exit plan",
+    "n_SUB_EXIT_NOT_TESTED": "The exit plan is not tested", "n_SUB_NO_REPORT": "No assurance report from it",
+    "n_SUB_REPORT_ENDED": "No assurance report covers the time after",
+    "n_SUB_REPORT_UNREVIEWED": "Nobody has reviewed the assurance report",
+    "n_SUB_CARVED_OUT": "Left out of its assurance report",
+    "n_SUB_CHAIN_NO_REPORT": "No assurance report from its own subcontractor",
+    "n_SUB_NO_CONTROLS": "No control is recorded as run by it",
 }, "da": {
     "title_short": "Titel", "made_on": "Konkluderet", "reviewed": "Gennemgået",
     "title": "Krav, kontroller og dokumentation", "project": "Projekt", "contract": "Kontrakt", "all": "Alle kontrakter",
@@ -110,6 +135,30 @@ TEXTS: Dict[str, Dict[str, str]] = {"en": {
     "EXPIRED": "udløbet", "PASSED": "bestået", "PASSED_WITH_EXCEPTIONS": "bestået med afvigelser", "FAILED": "fejlet",
     "UNQUALIFIED": "uden forbehold", "QUALIFIED": "med forbehold", "ADVERSE": "afkræftende konklusion",
     "DISCLAIMER": "ingen konklusion", "ON_TARGET": "når målet", "OFF_TARGET": "når ikke målet",
+    "subcontractors": "Underleverandører", "subcontractor": "Underleverandør", "no_subcontractors": "Der er ingen.",
+    "chain_unknown": "Ukendt: denne ContractMesh sammenligner ikke med underleverandørernes kontrakter.",
+    "tier": "Vigtighed", "contract_until": "Kontrakt til", "no_end": "ingen slutdato", "not_in_force": "ingen gældende",
+    "next_review": "Næste gennemgang", "exit": "Exitplan", "exit_tested": "Ja, testet {}", "exit_untested": "Ja, ikke testet",
+    "own_subs": "Dens egne underleverandører", "services": "Services, der bruger den", "customers": "Kunder bag dem",
+    "passed_on": "Det, kunderne kræver, og det, den har lovet", "limits": "Frister og niveauer: vores / deres",
+    "theirs": "Deres", "its_controls": "Kontroller, den udfører", "its_reports": "Dens erklæringer",
+    "opinion": "Konklusion", "covers": "Dækker", "left_out": "Udeladt", "exceptions": "Afvigelser",
+    "shared": "Kontroller med en fælles svaghed hos den", "no_figure": "intet tal",
+    "LOOSER": "Løsere end vores", "NOT_PASSED_ON": "Ikke stillet videre", "UNCLEAR": "Kan ikke sammenlignes",
+    "NO_FIGURES": "Stillet videre, ingen tal", "NO_MARGIN": "Samme som vores, ingen luft", "PASSED_ON": "Stillet videre, med luft",
+    "NOT_NEEDED": "Skal ikke stilles videre", "IMPORTANT": "Vigtig", "STANDARD": "Standard",
+    "AT_MOST": "højst {}", "AT_LEAST": "mindst {}", "MINUTES": "minutter", "HOURS": "timer", "DAYS": "dage",
+    "WORKING_DAYS": "arbejdsdage", "WEEKS": "uger", "MONTHS": "måneder", "YEARS": "år", "PERCENT": "%",
+    "n_SUB_NO_CONTRACT": "Ingen gældende kontrakt med den", "n_SUB_ENDS_FIRST": "Dens kontrakt slutter før kundens",
+    "n_SUB_LOOSER": "Den har lovet mindre, end vi har", "n_SUB_NOT_PASSED_ON": "Krav, der ikke er stillet videre til den",
+    "n_SUB_UNCLEAR": "Frister og niveauer, der ikke kan sammenlignes", "n_SUB_NO_FIGURES": "Stillet videre uden tal; læs begge",
+    "n_SUB_REVIEW_LATE": "Den skulle have været gennemgået", "n_SUB_NO_EXIT": "Der er ingen exitplan",
+    "n_SUB_EXIT_NOT_TESTED": "Exitplanen er ikke testet", "n_SUB_NO_REPORT": "Ingen erklæring fra den",
+    "n_SUB_REPORT_ENDED": "Ingen erklæring dækker tiden efter",
+    "n_SUB_REPORT_UNREVIEWED": "Ingen har gennemgået erklæringen",
+    "n_SUB_CARVED_OUT": "Udeladt af dens erklæring",
+    "n_SUB_CHAIN_NO_REPORT": "Ingen erklæring fra dens egen underleverandør",
+    "n_SUB_NO_CONTROLS": "Ingen kontrol er registreret som udført af den",
 }}
 # an objective is met or not; a control works or does not
 OBJECTIVE = {"en": {"NOT_MET": "Not met"}, "da": {"NOT_MET": "Ikke nået"}}
@@ -168,6 +217,72 @@ class _Words:
             return ""
         return self("unknown") if c["risks"] is None else "\n".join(
             f"{r['name']} ({self.level(r['level'])})" for r in c["risks"]) or self("none")
+
+
+    def limit(self, t: Optional[Dict[str, Any]]) -> str:
+        if t is None:
+            return self("no_figure")
+        figure = f"{t['value']:g}"
+        figure = figure.replace(".", ",") if self.language == "da" else figure
+        return self(t["comparison"], f"{figure} {self(t['unit'])}" if self.language == "da" or t["unit"] != "PERCENT"
+                    else f"{figure}%")
+
+    def limits(self, r: Dict[str, Any]) -> str:
+        return "\n".join(f"{c['what']}: {self.limit(c['ours'])} / {self.limit(c['theirs'])}" for c in r["comparisons"])
+
+    def why(self, r: Dict[str, Any]) -> str:
+        """The state of a requirement towards a subcontractor, with the reason someone gave."""
+        return self.value(r["state"]) + (f" ({r['not_needed']['reason']})" if r["not_needed"] else "")
+
+    def assurance(self, r: Dict[str, Any]) -> List[str]:
+        until = r["period_end"] or "?"
+        return [r["title"], f"{r['period_start'] or '?'} – {until}" + (f" ({r['bridge_until']})" if r["bridge_until"] else ""),
+                self.value(r["opinion"]), "\n".join(r["exceptions"]), r["carve_outs"] or "",
+                f"{r['reviewed_on']} {r['reviewed_by'] or ''}".strip() if r["reviewed_on"] else self("no")]
+
+    def facts(self, x: Dict[str, Any]) -> List[Tuple[str, str]]:
+        until = x["until"] or self("no_end" if x["in_force"] else "not_in_force")
+        plan = self("no") if not x["exit_plan"] else (
+            self("exit_tested", x["exit_tested"]) if x["exit_tested"] else self("exit_untested"))
+        return [(self("tier"), self.value(x["tier"])), (self("contract_until"), f"{until} ({', '.join(x['contracts'])})"
+                                                        if x["contracts"] else until),
+                (self("next_review"), x["next_review"] or self("unknown")), (self("exit"), plan),
+                (self("own_subs"), ", ".join(x["own"]) or self("none")),
+                (self("services"), ", ".join(x["services"]) or self("none")),
+                (self("customers"), ", ".join(x["customers"]) or self("none"))]
+
+
+STATE_ORDER = ("LOOSER", "NOT_PASSED_ON", "UNCLEAR", "NO_FIGURES", "NO_MARGIN", "PASSED_ON", "NOT_NEEDED")
+
+
+def _worst_first(x: Dict[str, Any]) -> List[Dict[str, Any]]:
+    return sorted(x["requirements"], key=lambda r: STATE_ORDER.index(r["state"]))      # keys keep their order
+
+
+def _word_subcontractor(d: "_Word", w: _Words, x: Dict[str, Any], report: Report) -> None:
+    d.paragraph(x["name"], "Heading2")
+    d.table(w.facts(x), (1, 4), header=False)
+    for n in x["notes"]:
+        d.paragraph("• " + w.note(n), color=_RED)
+    if x["requirements"]:
+        d.paragraph(w("passed_on"), bold=True)
+        d.table([[w("requirement"), w("state"), w("theirs"), w("limits")]] + [
+            [f"{r['key']} {r['title']}", w.why(r), ", ".join(q["key"] for q in r["passed_on_to"]), w.limits(r)]
+            for r in _worst_first(x)], (5, 4, 2, 7))
+    if x["controls"]:
+        d.paragraph(w("its_controls"), bold=True)
+        d.table([[w(k) for k in ("control", "works", "proof", "findings", "notes")]] + [
+            [c["label"], w.control(c)[2], "\n".join(w.proof(p) for p in c["proof"]) or w("p_NONE"),
+             "\n".join(w.finding(f) for f in c["findings"]) or w("none"), "\n".join(w.note(n) for n in c["notes"])]
+            for c in x["controls"]], (8, 4, 12, 9, 11))
+    if x["reports"]:
+        d.paragraph(w("its_reports"), bold=True)
+        d.table([[w(k) for k in ("title_short", "covers", "opinion", "exceptions", "left_out", "reviewed")],
+                 *(w.assurance(r) for r in x["reports"])], (6, 4, 3, 6, 6, 3))
+    if report["with_risks"]:
+        d.paragraph(w("risks") + ": " + ("; ".join(f"{r['name']} ({w.level(r['level'])})" for r in x["risks"]) or w("none")))
+    if x["shared"]:
+        d.paragraph(w("shared") + ": " + "; ".join(f"{s['name']} ({s['reason']})" for s in x["shared"]))
 
 
 def _missing(report: Report, w: _Words) -> List[Tuple[str, str, str]]:
@@ -344,6 +459,12 @@ def to_word(report: Report, language: str = "en") -> bytes:
                                (w("gaps"), [w.gap(g) for g in r["gaps"]])):
             if items:
                 d.paragraph(heading + ": " + "; ".join(items))
+    if report["subcontractors"] is not None or report["chain_unknown"]:
+        d.paragraph(w("subcontractors"), "Heading1")
+        for x in report["subcontractors"] or []:
+            _word_subcontractor(d, w, x, report)
+        if not report["subcontractors"]:
+            d.paragraph(w("chain_unknown" if report["chain_unknown"] else "no_subcontractors"))
     if with_risks:
         d.paragraph(w("risks"), "Heading1")
         d.paragraph(w("risk_note"))
@@ -415,6 +536,19 @@ def to_excel(report: Report, language: str = "en") -> bytes:
                               *rows], (9, 9, 28, 45, 18, 12, 16, 12, 30, 12, 12, 16, 45, 35, *((28,) if report["with_risks"]
                                                                                             else ()), 45))
     sheet(w("notes"), [(w("requirement"), w("control"), w("what")), *_missing(report, w)], (40, 40, 80))
+    if report["subcontractors"] is not None or report["chain_unknown"]:
+        chain = report["subcontractors"] or []
+        said = [(x["name"], name, value) for x in chain for name, value in [
+            *w.facts(x), *((w("notes"), w.note(n)) for n in x["notes"]),
+            *((w("its_controls"), f"{c['label']}: {w.control(c)[2]}") for c in x["controls"]),
+            *((w("its_reports"), " · ".join(t for t in w.assurance(r) if t)) for r in x["reports"]),
+            *((w("shared"), f"{s['name']} ({s['reason']})") for s in x["shared"])]]
+        sheet(w("subcontractors"), [(w("subcontractor"), w("what"), ""), *(said or [(
+            w("chain_unknown" if report["chain_unknown"] else "no_subcontractors"), "", "")])], (34, 34, 90))
+        sheet(w("passed_on")[:31], [[w("subcontractor"), w("requirement"), w("title_short"), w("state"), w("theirs"),
+                                     w("limits")]] + [
+            [x["name"], r["key"], r["title"], w.why(r), ", ".join(q["key"] for q in r["passed_on_to"]), w.limits(r)]
+            for x in chain for r in _worst_first(x)], (34, 12, 40, 30, 14, 70))
     sheet(w("proof"), [[w("requirement"), w("control"), w("kind"), w("what"), w("ref"), w("from"), w("to"), w("result"),
                         w("reviewed"), w("counts")], *proofs], (10, 34, 12, 40, 40, 12, 12, 22, 12, 14))
     if report["with_risks"]:

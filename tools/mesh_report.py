@@ -47,6 +47,10 @@ Span = Tuple[dt.date, dt.date]                        # the first and the last d
 
 # -- reading -------------------------------------------------------------------------------------------------------
 
+class Absent(Stop):
+    """The program has no such address: it is from before it, or there is no such record."""
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args: Any, **kwargs: Any) -> None:
         return None                                   # the token goes to the address given, and nowhere else
@@ -72,7 +76,7 @@ def reader(name: str, address: str, token: Optional[str]) -> Get:
         except urllib.error.HTTPError as e:
             why = {401: ": the token is missing or not valid", 403: ": the token may not read this",
                    404: ": it is not there"}.get(e.code, "")
-            raise Stop(f"{name} answered {e.code}{why} ({path}).") from None
+            raise (Absent if e.code == 404 else Stop)(f"{name} answered {e.code}{why} ({path}).") from None
         except (OSError, ValueError) as e:
             raise Stop(f"{name} could not be read ({type(e).__name__}): {address}") from None
     return get
@@ -102,6 +106,13 @@ def read(cm: Get, am: Get, rm: Optional[Get], project: str, contract: Optional[s
     raise Stop("The data was changed while it was read, three times. Try again when nobody is writing.")
 
 
+def _if_there(get: Get, path: str) -> Any:
+    try:
+        return get(path)
+    except Absent:
+        return None
+
+
 def _read(cm: Get, am: Get, rm: Optional[Get], project: str, contract: Optional[str]) -> Dict[str, Any]:
     p = _quoted(project)
     contracts = cm(f"/api/v1/projects/{p}/contracts")
@@ -117,7 +128,13 @@ def _read(cm: Get, am: Get, rm: Optional[Get], project: str, contract: Optional[
     details = {r["requirement"]["id"]: cm(f"/api/v1/requirements/{_quoted(r['requirement']['id'])}") for r in rows}
     known = {s["control"]["id"]: s for s in am("/api/v1/controls/status")}
     used = {m["control"]["id"] for d in details.values() for m in d["mappings"] if m["control"].get("type") == "control"}
-    return {"project": cm(f"/api/v1/projects/{p}"), "contracts": contracts, "contract": contracts[0] if contract else None,
+    # one contract's report may go to a customer, whom our subcontractors' faults do not concern
+    chain = None if contract else _if_there(cm, f"/api/v1/projects/{p}/subcontractors")
+    parties = {k: cm(f"/api/v1/{k}") if chain else [] for k in ("services", "agreements", "customers")}
+    if chain:
+        used |= set(known)                            # which of them a subcontractor runs is only in the control itself
+    return {"chain": chain, **parties, "shared": (_if_there(rm, "/api/shared-weaknesses") or []) if rm and chain else [],
+            "project": cm(f"/api/v1/projects/{p}"), "contracts": contracts, "contract": contracts[0] if contract else None,
             "requirements": rows, "details": details, "contract_evidence": cm(f"/api/v1/evidence?project={p}"),
             "status": known,
             "controls": {i: am(f"/api/v1/controls/{_quoted(i)}") for i in sorted(used & set(known))},
@@ -302,6 +319,73 @@ def _objective(data: Dict[str, Any], ref: Dict[str, Any], span: Span) -> Dict[st
     return row
 
 
+def _covered_until(r: Dict[str, Any]) -> str:
+    return max(r.get("period_end") or "", r.get("bridge_until") or "")
+
+
+def _subcontractor(data: Dict[str, Any], x: Dict[str, Any], span: Span, today: str) -> Dict[str, Any]:
+    """What is known about one subcontractor, from the three programs."""
+    i, notes = x["supplier"]["id"], []
+    say = notes.append
+
+    def about(refs: Any) -> bool:
+        return bool(refs) and refs.get("id") == i
+    if not x["in_force"]:
+        say(("SUB_NO_CONTRACT", ""))
+    if x["ends_before"]:
+        say(("SUB_ENDS_FIRST", ", ".join(c["key"] for c in x["ends_before"])))
+    keys = {s: ", ".join(r["key"] for r in x["requirements"] if r["state"] == s) for s in x["counts"]}
+    if keys["LOOSER"]:
+        say(("SUB_LOOSER", keys["LOOSER"]))
+    if keys["NOT_PASSED_ON"]:
+        say(("SUB_NOT_PASSED_ON", keys["NOT_PASSED_ON"]))
+    if keys["UNCLEAR"]:
+        say(("SUB_UNCLEAR", keys["UNCLEAR"]))
+    if keys["NO_FIGURES"]:
+        say(("SUB_NO_FIGURES", keys["NO_FIGURES"]))
+    if x["next_review"] and x["next_review"] < today:
+        say(("SUB_REVIEW_LATE", x["next_review"]))
+    if not x["exit_plan"]:
+        say(("SUB_NO_EXIT", ""))
+    elif not x["exit_tested"]:
+        say(("SUB_EXIT_NOT_TESTED", ""))
+    reports = sorted((r for r in data["reports"] if about(r.get("subject"))), key=_covered_until, reverse=True)
+    if not reports:
+        say(("SUB_NO_REPORT", ""))
+    elif _covered_until(reports[0]) < min(span[1].isoformat(), today):
+        say(("SUB_REPORT_ENDED", _covered_until(reports[0]) or "?"))
+    if any(not r["reviewed_on"] for r in reports):
+        say(("SUB_REPORT_UNREVIEWED", ", ".join(r["title"] for r in reports if not r["reviewed_on"])))
+    left_out = [r["carve_outs"] for r in reports if r["carve_outs"]]
+    if left_out:
+        say(("SUB_CARVED_OUT", "; ".join(dict.fromkeys(left_out))))
+    reported = {(r.get("subject") or {}).get("id") for r in data["reports"]}
+    without = [n["name"] for n in x["subcontractors"] if n["id"] not in reported]
+    if without:
+        say(("SUB_CHAIN_NO_REPORT", ", ".join(without)))
+    run = [c for c, d in data["controls"].items() if any(
+        about(m.get("supplier")) and m["state"] != "RETIRED" for m in d["implementations"])]
+    controls = sorted((_control(data, {"id": c}, span, today) for c in run), key=lambda c: c["label"])
+    if not controls:
+        say(("SUB_NO_CONTROLS", ""))
+    services = [s for s in data["services"] if i in (s.get("supplier_ids") or [])]
+    names = {c["id"]: c["name"] for c in data["customers"]}
+    used = {s["id"] for s in services}
+    customers = {names.get(a["customer_id"], "?") for a in data["agreements"] if used & set(a.get("service_ids") or [])}
+    risks = {r["id"]: r for c in controls for r in c["risks"] or []}
+    risks.update({r["id"]: _risk(r) for r in data["risks"] or [] if i in (r.get("supplier_ids") or [])})
+    return {"name": x["supplier"]["name"], "tier": x["supplier"]["tier"], "until": x["until"], "in_force": x["in_force"],
+            "contracts": [c["key"] for c in x["contracts"]], "next_review": x["next_review"], "exit_plan": x["exit_plan"],
+            "exit_tested": x["exit_tested"], "own": [n["name"] for n in x["subcontractors"]],
+            "services": sorted(s["name"] for s in services), "customers": sorted(customers), "notes": notes,
+            "requirements": x["requirements"], "controls": controls,
+            "reports": [{**{k: r[k] for k in ("title", "opinion", "period_start", "period_end", "bridge_until",
+                                              "carve_outs", "reviewed_on", "reviewed_by")},
+                         "exceptions": [e["text"] for e in r.get("exceptions") or []]} for r in reports],
+            "risks": sorted(risks.values(), key=lambda r: (-r["loss"], r["name"])),
+            "shared": [{"name": s["name"], "reason": s["reason"]} for s in data["shared"] if s.get("supplier_id") == i]}
+
+
 def build(data: Dict[str, Any], span: Span, today: Optional[dt.date] = None) -> Dict[str, Any]:
     """The report as data. Every note is (code, detail); the texts are in the report's language."""
     on = today or dt.date.today()
@@ -365,6 +449,10 @@ def build(data: Dict[str, Any], span: Span, today: Optional[dt.date] = None) -> 
     return {"project": data["project"], "contract": data["contract"], "start": span[0].isoformat(),
             "end": span[1].isoformat(), "made": on.isoformat(), "unfinished": span[1] >= on, "requirements": out,
             "other_findings": others, "risks": sorted(risks.values(), key=lambda x: (-x["loss"], x["name"])),
+            # None: not in a report on one contract, or ContractMesh is from before it could say
+            "subcontractors": None if data.get("chain") is None else [
+                _subcontractor(data, x, span, on.isoformat()) for x in data["chain"]["suppliers"]],
+            "chain_unknown": data["contract"] is None and data.get("chain") is None,
             "with_risks": data["risks"] is not None, "currency": data["currency"],
             "synced": max(synced) if synced else None,
             "sources": [{"program": PROGRAMS[k], "entries": v.get("entries"), "ok": v.get("ok")}

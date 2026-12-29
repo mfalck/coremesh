@@ -1,6 +1,6 @@
 # Roadmap for the four Mesh programs
 
-As of 28 December 2026. One list for RiskMesh, ContractMesh, AssuranceMesh and CoreMesh, so that something is planned
+As of 29 December 2026. One list for RiskMesh, ContractMesh, AssuranceMesh and CoreMesh, so that something is planned
 in one place and built in the program that owns it ([who owns what](docs/architecture.md#2-who-owns-what)). How the
 risk calculation goes on is in [RiskMesh's own roadmap](https://github.com/mfalck/riskmesh/blob/main/ROADMAP.md).
 
@@ -11,7 +11,7 @@ follow ISO 27001, and subcontractors run the operation. It can change, and nothi
 
 | Program | Built |
 |---|---|
-| ContractMesh | Contracts and their documents, requirements with versions, interpretation and applicability, mappings to controls and control objectives, compliance conclusions on evidence, evidence with its reviews and corrections, gaps, activities that someone else verifies, milestones, analysis requests to RiskMesh, suppliers, services and customers. Each point: [status](https://github.com/mfalck/contractmesh/blob/main/docs/status.md) |
+| ContractMesh | Contracts and their documents, requirements with versions, interpretation and applicability, mappings to controls and control objectives, compliance conclusions on evidence, evidence with its reviews and corrections, gaps, activities that someone else verifies, milestones, analysis requests to RiskMesh, suppliers, services and customers, and what each subcontractor has promised against what the customers require. Each point: [status](https://github.com/mfalck/contractmesh/blob/main/docs/status.md) |
 | AssuranceMesh | Policies with versions, approval and review dates, and exceptions that end; control objectives from a provision to a measurable target, with measurements and a conclusion; rules that are checked automatically, where missing or old data shows as unknown; vulnerability scans followed from one to the next; controls with versions, where they are in place, tests, conclusions on design, implementation and operation, periods without proof, findings, their tasks with approval, assurance reports, evidence with its history. Each point: [status](https://github.com/mfalck/assurancemesh/blob/main/docs/status.md) |
 | RiskMesh | The risk register, the calculation, appetite, decisions, insurance, KRIs, incidents, the reports for management (Word, PowerPoint) and for a customer (Word), which the customer can fetch itself once it is released, a risk register to read in Excel, and a synced copy of what the other two own |
 | CoreMesh | The audit chain, sign-in, roles and tokens, HTTP protection, and one command that starts the three on one computer |
@@ -25,6 +25,8 @@ What a review of the four programs in December 2026 found is corrected. Left fro
   column. They must be imported with *Data*, *From text*.
 - **Risks that are only linked to a gap** in the report across the three programs. ContractMesh does not give that link to
   others yet.
+
+- **Limits as figures from Excel.** They are written by hand on each requirement, and a contract can have hundreds.
 
 ## Security
 

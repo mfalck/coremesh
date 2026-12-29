@@ -95,6 +95,18 @@ SUB_TERMS = {
     "U-6.2": ("Erklæring", "Årlig ISAE 3402 type 2."),
 }
 
+# what a limit is about, how it is counted: the customer's requirement and figure, the subcontractor's term and figure
+LIMITS: List[Any] = [
+    ("Varsel om ændringer", "AT_LEAST", "DAYS", "4.1", 60, "U-2.1", 90),
+    ("Tid mellem gendannelsestest", "AT_MOST", "MONTHS", "5.1", 3, "U-4.1", 3),
+    ("Kritiske sårbarheder", "AT_MOST", "DAYS", "5.2", 14, "U-4.2", 14),
+    ("Høje sårbarheder", "AT_MOST", "DAYS", "5.2", 30, "U-4.2", 30),
+    ("Tid mellem lograpporter", "AT_MOST", "MONTHS", "5.3", 1, "U-4.3", 1),
+    ("Tid mellem gennemgange af adgange", "AT_MOST", "MONTHS", "5.5", 6, "U-4.5", 6),
+    ("Besked om en alvorlig hændelse", "AT_MOST", "HOURS", "6.1", 4, "U-5.1", 24),
+    ("Tid mellem beredskabstest", "AT_MOST", "YEARS", "6.2", 1, "U-5.2", 1),
+]
+
 # key, title, what is done, kind, frequency, owner, ISO 27001 references, requirements, run by the subcontractor
 CONTROLS: List[Any] = [
     ("DRI-01", "Daglig backup", "Backup af alle kundesystemer hver nat. Fejlede job følges op samme dag.",
@@ -154,6 +166,13 @@ def _app_ref(app: str, kind: str, obj: Any, label: str) -> Dict[str, str]:
     return {"app": app, "type": kind, "id": obj.id, "label": label}
 
 
+def limits(key: str) -> List[Dict[str, Any]]:
+    """The limits of one requirement or one of the subcontractor's terms, as ContractMesh has them."""
+    return [{"what": what, "comparison": how, "value": value, "unit": unit}
+            for what, how, unit, ours, figure, theirs, their_figure in LIMITS
+            for k, value in ((ours, figure), (theirs, their_figure)) if k == key]
+
+
 def fill_contracts(cm: Any) -> Dict[str, Any]:
     """The parties, the two layers of contracts, and the requirements with their flow-down."""
     from contractmesh.models import Agreement, Customer, Service, Supplier
@@ -188,13 +207,15 @@ def fill_contracts(cm: Any) -> Dict[str, Any]:
                                                         location="Kontraktarkivet").id
     subs = {key: cm.create_requirement("OEV", key, title, text, contract_id=under.id, source_section=key[2:],
                                        source_version_id=versions[under.id], source_reference="Bilag 3",
-                                       supplier_ids=[ops.id], owner="Kontraktansvarlig", category="Videreført krav")
+                                       supplier_ids=[ops.id], owner="Kontraktansvarlig", category="Videreført krav",
+                                       terms=limits(key))
             for key, (title, text) in SUB_TERMS.items()}
     reqs = {}
     for key, title, text, category, priority, owner, days, sub in REQUIREMENTS:
         r = cm.create_requirement("OEV", key, title, text, contract_id=main.id, source_section=key, category=category,
                                   source_version_id=versions[main.id], source_reference="Bilag 7", priority=priority,
-                                  owner=owner, deadline_days=days, service_ids=[payout.id, portal.id])
+                                  owner=owner, deadline_days=days, service_ids=[payout.id, portal.id],
+                                  terms=limits(key))
         reqs[key] = r
         if sub:
             cm.link_requirements(r.id, subs[sub].id, "DEPENDS_ON")

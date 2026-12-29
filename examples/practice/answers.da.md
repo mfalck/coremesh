@@ -5,9 +5,9 @@ De femten ting, der er galt, og hvor de kan ses. Vurderingerne er forslag; andre
 | # | Hvad er galt | Hvor | Hvad du kan gøre |
 |---|---|---|---|
 | 1 | Krav 5.1 (daglig backup) står som opfyldt, men den seneste gendannelsestest fejlede bagefter: 11 timer mod 4 | ContractMesh, **Kræver handling** → Grundlaget er ændret; fund F-03 og kontrolmålet MAAL-01 i AssuranceMesh | Vurdér kravet igen. Delvist opfyldt passer bedre, til en ny test er bestået |
-| 2 | Krav 7.3 (exitplan) har ingen kontrol og er ikke stillet videre til underleverandøren | ContractMesh, **Kræver handling** → Uden kontrol eller kontrolmål | Lav en kontrol, og få kravet med i aftalen med Fjordby Drift |
+| 2 | Krav 7.3 (exitplan) har ingen kontrol og er ikke stillet videre til underleverandøren | ContractMesh, **Kræver handling** → Uden kontrol eller kontrolmål, og **Underleverandører** → Ikke stillet videre | Lav en kontrol, og få kravet med i aftalen med Fjordby Drift |
 | 3 | Krav 6.3 (TLPT) har ingen ansvarlig, og det er ikke afklaret, om det gælder | ContractMesh, krav 6.3 | Spørg kunden, om den er udpeget, og giv kravet en ansvarlig |
-| 4 | Kunden skal underrettes inden 4 timer (6.1), men underleverandøren har 24 timer (U-5.1) | ContractMesh, krav 6.1, der viser ordlyden af begge. Programmet sammenligner ikke selv fristerne | Forhandl fristen ned, så der også er tid til jeres egen vurdering |
+| 4 | Kunden skal underrettes inden 4 timer (6.1), men underleverandøren har 24 timer (U-5.1) | ContractMesh, **Underleverandører** → Løsere end vores, og krav 6.1, der viser ordlyden af begge | Forhandl fristen ned, så der også er tid til jeres egen vurdering |
 | 5 | Lograpporten for én måned mangler (to måneder tilbage) | AssuranceMesh, **Kræver handling** og på kontrollen DRI-04 | Bed om rapporten, og find ud af, om loggene blev gennemgået |
 | 6 | F-01 (høje sårbarheder rettes for sent) er over sin frist | AssuranceMesh, **Kræver handling**. Opgaven under fundet er også forsinket | Aftal en ny frist med begrundelse, og løft det på næste møde |
 | 7 | Erklæringen er ikke gennemgået. Den er med forbehold, dækker ikke Klippe Backup og slutter for næsten fire måneder siden | AssuranceMesh, **Erklæringer** | Den er ikke bevis for backup. Få en erklæring fra Klippe Backup og et brev for tiden siden periodens slutning |
@@ -38,6 +38,9 @@ De femten ting, der er galt, og hvor de kan ses. Vurderingerne er forslag; andre
   ændrer ikke konklusionen på kontrollen: ADG-01 virker ikke bedre, fordi afvigelsen er tilladt.
 - **4.1 og U-2.1** er i orden: underleverandøren varsler 90 dage før, og I skal varsle 60 dage før. **5.2 og U-4.2** har
   samme frister, så der er ingen luft, men de passer.
+- **6.3** er heller ikke stillet videre til Fjordby Drift. Det afhænger af, om kunden er udpeget (nr. 3). Er den ikke det,
+  gælder kravet ikke, og så forsvinder det fra listen. Fem krav er stillet videre uden tal. Dem skal du selv læse.
+- **Kontrakten med Fjordby Drift slutter før kundens.** Den skal forlænges i tide, eller exitplanen skal være klar.
 - **Erklæringen kræver noget af jer selv:** I skal gennemgå egne brugeres adgange. Det er kontrollen ADG-02. Den
   mangler bevis for det seneste halvår (nr. 11), og der er ikke konkluderet på, om den virker.
 - **Før eller efter kontroller:** Når du svarer *Før kontrollerne* for alle tre risici, falder det forventede tab fra cirka
