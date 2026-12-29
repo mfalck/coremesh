@@ -1,18 +1,6 @@
 # Changelog
 
-## Unreleased
-
-### Added
-
-- `tools/mesh_report.py`: one report across the three programs, as Word or Excel, in English or Danish. For each requirement
-  the controls, the proof for a period, the open findings and the risks, and what is missing or not known. It only reads
-  (`docs/report.md`).
-- The report gathers each subcontractor from the three programs: what is passed on to it and whether its limits are enough,
-  the controls it runs, its assurance reports, its own subcontractors, and the services, customers and risks that rest on it.
-- The practice case has its limits as figures, so that ContractMesh finds that the subcontractor has 24 hours where the
-  customer has 4. It needs a ContractMesh that compares limits.
-
-## 0.2.1 - 2026-12-28
+## 0.2.1 - 2026-12-29
 
 ### Corrected
 
@@ -24,6 +12,13 @@
 
 ### Added
 
+- `tools/mesh_report.py`: one report across the three programs, as Word or Excel, in English or Danish. For each requirement
+  the controls, the proof for a period, the open findings and the risks, and what is missing or not known. It only reads
+  (`docs/report.md`).
+- The report gathers each subcontractor from the three programs: what is passed on to it and whether its limits are enough,
+  the controls it runs, its assurance reports, its own subcontractors, and the services, customers and risks that rest on it.
+- The practice case has its limits as figures, so that ContractMesh finds that the subcontractor has 24 hours where the
+  customer has 4. It needs a ContractMesh that compares limits.
 - The practice case says why two approvals of policies are recorded long after they were given. AssuranceMesh now asks for
   it.
 - The practice case asks whether its three estimates are from before or after the controls, and the guide explains it. It
