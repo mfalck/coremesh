@@ -115,3 +115,19 @@ def test_a_csv_cell_is_never_a_formula():
     assert cell("a\n=1+1") == "a\n'=1+1" and cell("a;-1+1") == "a;'-1+1" and cell("a\n- cmd|x!A0") == "a\n'- cmd|x!A0"
     for harmless in ("a;b", "one\n- two\n- three", "x = 1; y = 2", "a-b", "b@example.test; c@example.test"):
         assert cell(harmless) == harmless
+
+
+def test_csv_for_a_danish_excel():
+    import csv
+    import datetime as dt
+    import io
+    from decimal import Decimal
+
+    from coremesh.export import csv_text
+    rows = [{"name": "Løn; drift", "share": 0.5, "left": -2, "cost": Decimal("-1.25"), "on": dt.date(2026, 12, 30),
+             "ok": True, "none": None, "bad": "=1+1", "text": "x;=1+1"}]
+    text = csv_text(rows, rows[0], danish_excel=True)
+    read = next(csv.DictReader(io.StringIO(text), delimiter=";"))
+    assert read == {"name": "Løn; drift", "share": "0,5", "left": "-2", "cost": "-1,25", "on": "2026-12-30", "ok": "True",
+                    "none": "", "bad": "'=1+1", "text": "x;'=1+1"}
+    assert csv_text(rows, ["share", "left"]) == "share,left\n0.5,'-2\n"          # as before
