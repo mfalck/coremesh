@@ -9,6 +9,12 @@
   contract and the period are chosen in one place. It only reads, has no database, and gives no score. See
   [docs/dashboard.md](docs/dashboard.md).
 
+### Corrected
+
+- The practice case and the Danish guide follow RiskMesh's rule that a control counts only while it is concluded to work, on
+  recent proof. In the practice case none of the four controls tied to a risk does, so its answers have other amounts, and
+  a new task makes one of them count. **Make the practice case again in a new folder.**
+
 ## 0.2.2 - 2026-12-30
 
 ### Security

@@ -71,9 +71,12 @@ AssuranceMesh, og under *Help > Language…* i RiskMesh.
 
 1. Åbn **Tredjeparter**. Hvad siger programmet om Fjordby Drift?
 2. Tryk **Vis alle sider** nederst i menuen, åbn **Beslutninger**, og tryk **Før eller efter kontroller…**.
-   De tre estimater er fra før kontrollerne. Hvad sker der med tabet, når du svarer det?
-3. Åbn **Risici**, og find de to, der kommer fra Fjordby Drift. Hvilken koster mest i et gennemsnitligt år?
-4. Kontrollen DRI-02, Test af gendannelse, fejlede. Hvilken risiko virker den på, og bør skønnet ændres?
+   De tre estimater er fra før kontrollerne. Hvad sker der med tabet, når du svarer det? Hvorfor?
+3. Åbn **Kontroller**, og tryk **Ikke konkluderet effektive…**. Hvilke fire kontroller tæller 0 %, og hvad er grunden til
+   hver af dem? Hvor meget lavere ville tabet være, hvis de virkede?
+4. Åbn **Risici**, og find de to, der kommer fra Fjordby Drift. Hvilken koster mest i et gennemsnitligt år?
+5. Kontrollen DRI-02, Test af gendannelse, fejlede. Hvilken risiko virker den på, og hvad skal der til, før den tæller
+   igen?
 
 ## 6. Gør noget ved det
 
@@ -83,4 +86,8 @@ AssuranceMesh, og under *Help > Language…* i RiskMesh.
    i navnet *Driftsansvarlig*. Hvad siger programmet?
 4. Beslut om POL-02, version 2. Prøv først i navnet *Mig*, som har skrevet den. Prøv så i navnet *Direktør*, og sæt en
    dato for næste gennemgang.
-5. Skriv tre linjer til din leder: det vigtigste problem, hvad det kan koste, og hvad du foreslår.
+5. Få én kontrol til at tælle: Forestil dig, at I lige har holdt en øvelse, hvor kunden fik besked til tiden. Vælg HAE-01
+   under **Kontroller** i AssuranceMesh, tryk **Registrer test…**, og skriv den ind som bestået i dag. Tryk så
+   **Vurder…**, og konkludér, at den virker over tid, med testen som grundlag. Luk de tre programmer, og åbn dem igen, så
+   RiskMesh henter konklusionen. Hvad er tabet nu?
+6. Skriv tre linjer til din leder: det vigtigste problem, hvad det kan koste, og hvad du foreslår.
