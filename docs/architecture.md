@@ -22,8 +22,11 @@ that the others work with the last data they fetched from it.
    keep a *copy* with the time they fetched it, and never change it.
 2. **Each application decides in its own domain.** AssuranceMesh says whether a control works; only
    RiskMesh says what that means for a risk. ContractMesh says whether a requirement is met; it never
-   assigns a risk reduction. Nothing is concluded automatically across a boundary: a changed control
-   assessment can *flag* a compliance assessment or a risk for review, never change it.
+   assigns a risk reduction. A changed control assessment can *flag* a compliance assessment for review,
+   never change it. RiskMesh has one rule of its own that works by itself: a control's effect, which is set
+   in RiskMesh, counts only while AssuranceMesh concludes that the control works, and 0% otherwise. The
+   figures move when a person syncs, each risk's change is shown and recorded, and an exception needs a
+   reason, a name and a last day.
 3. **No running shared service.** CoreMesh is an ordinary Python package each application installs. There
    is no central database, broker or identity store of our own.
 4. **Works alone.** Every application can be installed and used without the others. Integration is
@@ -116,6 +119,7 @@ other's published API, through an adapter.
 |---|---|---|---|
 | RiskMesh | `GET /api/v1/suppliers`, `/services`, `/customers`, `/agreements` | ContractMesh | the parties and services the risk model uses |
 | RiskMesh | `GET /api/v1/controls`, `/controls/{id}` | AssuranceMesh | controls with their versions, implementations and tests, from which RiskMesh calculates a failure rate itself |
+| RiskMesh | `GET /api/v1/controls/status` | AssuranceMesh | the latest conclusion per dimension and whether it still holds: whether a control's effect counts in the risk figures |
 | RiskMesh | `GET /api/v1/findings`, `/reports` | AssuranceMesh | findings, and assurance reports on suppliers |
 | ContractMesh | `GET /api/v1/controls/{id}/status`, `/controls/status?changed_since=` | AssuranceMesh | the latest conclusion per dimension, failed tests since, open findings |
 | ContractMesh | `POST /api/simulations` | RiskMesh | an analysis of named risks, with the request it answers and the control status it was based on (recorded with the run); the answer names the run, the engine, the version and when it was calculated |
