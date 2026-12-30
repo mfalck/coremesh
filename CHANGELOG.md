@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- `tools/mesh_dashboard.py`: one dashboard across the three programs, in the browser on one's own computer. It has six views:
+  overview, requirements, controls and proof, subcontractors, findings and deadlines, and risks and the organisation. The
+  contract and the period are chosen in one place. It only reads, has no database, and gives no score. See
+  [docs/dashboard.md](docs/dashboard.md).
+
 ## 0.2.2 - 2026-12-30
 
 ### Security

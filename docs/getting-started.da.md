@@ -259,6 +259,21 @@ Filerne ligger i `mesh`. Læs dem, før du sender dem videre: fundene står med 
 egne ord. Til en kunde: tilføj `--contract` med kontraktens nummer og
 `--without-risks`. Resten står i [report.md](report.md) (på engelsk).
 
+## Se status i ét dashboard
+
+Dashboardet viser krav, kontroller, underleverandører, fund og frister samt risici
+fordelt på organisationen. Luk RiskMesh først; det skal kun være lukket, mens
+dashboardet læser:
+
+```powershell
+cd "$HOME\mesh"; .\venv\Scripts\python.exe coremesh\tools\mesh_dashboard.py data --language da
+```
+
+Siden åbner i browseren og kan kun ses på din egen computer. Tallene er fra det
+tidspunkt, der står øverst; *Læs igen* henter nye. Er der flere projekter, så tilføj
+`--project` med projektets navn. I vinduet, hvor du startede det, åbner Enter siden
+igen, og Ctrl+C lukker den.
+
 ## Hent nye versioner
 
 Luk programmerne, og tag en kopi af mappen `mesh\data`. Kør så:
