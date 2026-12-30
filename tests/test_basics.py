@@ -93,6 +93,11 @@ def test_the_core_needs_nothing_but_the_standard_library():
 @pytest.mark.parametrize("url, shown", [
     ("postgresql+psycopg://risk:s3cr%40t@db:5432/risk", "postgresql+psycopg://risk:***@db:5432/risk"),
     ("postgresql://risk@db/risk", "postgresql://risk@db/risk"), ("sqlite:///a.db", "sqlite:///a.db"),
+    ("postgresql://risk:a/b#c?d@e@db:5432/risk", "postgresql://risk:***@db:5432/risk"),
+    ("postgresql://db/risk?user=r&password=s3cret&sslmode=require", "postgresql://db/risk?user=r&password=***&sslmode=require"),
+    ("postgresql://db/risk?sslpassword=s3cret", "postgresql://db/risk?sslpassword=***"),
+    ("host=db PASSWORD='s3 cret' dbname=risk", "host=db PASSWORD=*** dbname=risk"),
+    ("postgresql://db:5432/risk?sslmode=require", "postgresql://db:5432/risk?sslmode=require"),
     ("", ""), (None, None)])
 def test_a_password_in_an_address_is_never_shown(url, shown):
     assert urls.without_password(url) == shown

@@ -69,17 +69,15 @@ def check_origin(value: Any, where: str = "api.cors_origins") -> str:
     return f"{scheme}://{name}" + ("" if port in (None, _DEFAULT_PORTS[scheme]) else f":{port}")
 
 
+# a password that is not in its usual place: ?password=... in an address, or password=... in a list of settings
+_SECRET = re.compile(r"""((?:^|[?&;\s])\w*(?:password|passwd|pwd|secret|token)\w*\s*=\s*)('[^']*'|"[^"]*"|[^&;\s]*)""", re.IGNORECASE)
+# scheme://user:password@host. The password runs to the last @, since it can itself have / ? # and @ in it
+_USER = re.compile(r"^(\s*[a-z][a-z0-9+.-]*://[^:/?#@]*):(.*)@", re.IGNORECASE | re.DOTALL)
+
+
 def without_password(url: Optional[str]) -> Optional[str]:
-    """The address with its password replaced by ***, for showing it (scheme://user:***@host/...)."""
-    from urllib.parse import urlsplit, urlunsplit
+    """The address with its password replaced by ***, for showing it (scheme://user:***@host/...). When it is not
+    certain what is the password, more is hidden rather than less."""
     if not url:
         return url
-    try:
-        parts = urlsplit(url)
-    except ValueError:
-        return "***"
-    if parts.password is None:
-        return url
-    user, _, host = parts.netloc.rpartition("@")
-    name = user.split(":", 1)[0]
-    return urlunsplit(parts._replace(netloc=f"{name}:***@{host}"))
+    return _SECRET.sub(r"\1***", _USER.sub(r"\1:***@", url))

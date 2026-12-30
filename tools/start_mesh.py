@@ -150,13 +150,17 @@ def serve(name: str, number: int, env: Dict[str, str], folder: Path) -> "subproc
                                 stdin=subprocess.DEVNULL)
 
 
+# to this computer without a proxy: one that is set for the network cannot reach the programs here
+DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
 def wait_for(name: str, number: int, server: "subprocess.Popen[bytes]", folder: Path, seconds: float = 40) -> None:
     end = time.monotonic() + seconds
     while time.monotonic() < end:
         if server.poll() is not None:
             break
         try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{number}/health", timeout=2) as answer:
+            with DIRECT.open(f"http://127.0.0.1:{number}/health", timeout=2) as answer:
                 if answer.status == 200 and server.poll() is None:
                     return
         except OSError:

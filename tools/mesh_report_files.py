@@ -472,12 +472,13 @@ def to_word(report: Report, language: str = "en") -> bytes:
             [x["name"], w.level(x["level"]), w.chance(x["chance"]), w.amount(x["loss"], report["currency"]),
              ", ".join(r["key"] for r in report["requirements"] if any(y["id"] == x["id"] for y in r["risks"]))]
             for x in report["risks"]] or [[w("none")] * 5], (6, 3, 2, 3, 5))
-    d.paragraph(w("other_findings"), "Heading1")
+    if not report["contract"]:
+        d.paragraph(w("other_findings"), "Heading1")
     if report["other_findings"]:
         d.table([[w(k) for k in ("finding", "severity", "deadline", "state", "owner")]] + [
             [f"{f['key']} {f['title']}", w.value(f["severity"]), (f["due"] or "") + (f" {w('late')}" if f["late"] else ""),
              w.value(f["state"]), f["owner"] or ""] for f in report["other_findings"]], (7, 2, 3, 3, 3))
-    else:
+    elif not report["contract"]:
         d.paragraph(w("none"))
     return d.save(w("title"))
 

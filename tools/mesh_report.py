@@ -133,9 +133,14 @@ def _read(cm: Get, am: Get, rm: Optional[Get], project: str, contract: Optional[
     parties = {k: cm(f"/api/v1/{k}") if chain else [] for k in ("services", "agreements", "customers")}
     if chain:
         used |= set(known)                            # which of them a subcontractor runs is only in the control itself
+    evidence = cm(f"/api/v1/evidence?project={p}")
+    if contract:                                      # proof of another contract can be about another customer
+        ours, named = set(details), {i for r in rows for i in (r.get("assessment") or {}).get("evidence_ids") or []}
+        evidence = [e for e in evidence
+                    if e["id"] in named or not e.get("requirement_ids") or ours & set(e["requirement_ids"])]
     return {"chain": chain, **parties, "shared": (_if_there(rm, "/api/shared-weaknesses") or []) if rm and chain else [],
             "project": cm(f"/api/v1/projects/{p}"), "contracts": contracts, "contract": contracts[0] if contract else None,
-            "requirements": rows, "details": details, "contract_evidence": cm(f"/api/v1/evidence?project={p}"),
+            "requirements": rows, "details": details, "contract_evidence": evidence,
             "status": known,
             "controls": {i: am(f"/api/v1/controls/{_quoted(i)}") for i in sorted(used & set(known))},
             "objectives": {o["objective"]["id"]: o for o in am("/api/v1/objectives/status")},
@@ -448,7 +453,9 @@ def build(data: Dict[str, Any], span: Span, today: Optional[dt.date] = None) -> 
     risks = {x["id"]: x for row in out for x in row["risks"]}
     return {"project": data["project"], "contract": data["contract"], "start": span[0].isoformat(),
             "end": span[1].isoformat(), "made": on.isoformat(), "unfinished": span[1] >= on, "requirements": out,
-            "other_findings": others, "risks": sorted(risks.values(), key=lambda x: (-x["loss"], x["name"])),
+            # in a report on one contract they are only counted, on the screen: they can be about another customer
+            "other_findings": [] if data["contract"] else others, "left_out": len(others) if data["contract"] else 0,
+            "risks": sorted(risks.values(), key=lambda x: (-x["loss"], x["name"])),
             # None: not in a report on one contract, or ContractMesh is from before it could say
             "subcontractors": None if data.get("chain") is None else [
                 _subcontractor(data, x, span, on.isoformat()) for x in data["chain"]["suppliers"]],
@@ -583,6 +590,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             except OSError as e:
                 raise Stop(f"{f} could not be written ({e.strerror}). Is it open in Word or Excel?") from None
             print(f"Written: {f}")
+        if report["left_out"]:
+            print(f"Not in the report: {report['left_out']} open findings on controls that this contract does not use.")
+        if args.contract and report["with_risks"]:
+            print("The report has your risks and amounts. For a customer, make it with --without-risks.")
         return 0
     except Stop as e:
         print(e, file=sys.stderr)

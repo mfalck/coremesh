@@ -162,6 +162,35 @@ def test_a_finding_on_nothing_in_the_report_is_not_left_out():
     assert [f["key"] for f in mesh.build(case(findings=[other]), Q4, TODAY)["other_findings"]] == ["F-9"]
 
 
+@pytest.mark.parametrize("kind", [".docx", ".xlsx"])
+def test_a_report_on_one_contract_does_not_list_what_others_have(kind):
+    if kind == ".xlsx":
+        pytest.importorskip("openpyxl")
+
+    def text(report):
+        with zipfile.ZipFile(io.BytesIO(mesh.files.WRITERS[kind](report, "en"))) as z:
+            return "".join(z.read(n).decode("utf-8") for n in z.namelist() if n.endswith(".xml"))
+    other = {"id": "f9", "key": "F-9", "title": "Hole at B", "severity": "HIGH", "owner": None, "due": None,
+             "state": "OPEN", "control_id": "another"}
+    data = case(findings=[other])
+    assert "Hole at B" in text(mesh.build(data, Q4, TODAY))      # in the report on everything
+    data["contract"] = {"id": "k", "key": "K-1", "name": "A"}
+    report = mesh.build(data, Q4, TODAY)
+    assert report["other_findings"] == [] and report["left_out"] == 1
+    assert "Hole at B" not in text(report)
+
+
+def test_proof_of_another_contract_is_not_read_into_the_report():
+    ours, theirs = {"id": "r1", "contract_id": "k1"}, ["r2"]
+    answers = {"/api/v1/projects/P/contracts": [{"id": "k1", "key": "K-1"}, {"id": "k2", "key": "K-2"}],
+               "/api/v1/projects/P/requirements?contract=K-1": [{"requirement": ours, "assessment": {"evidence_ids": ["d"]}}],
+               "/api/v1/requirements/r1": {"mappings": []}, "/api/v1/projects/P": {},
+               "/api/v1/evidence?project=P": [{"id": "a", "requirement_ids": ["r1"]}, {"id": "b", "requirement_ids": theirs},
+                                              {"id": "c", "requirement_ids": []}, {"id": "d", "requirement_ids": theirs}]}
+    data = mesh._read(answers.__getitem__, lambda path: [], None, "P", "K-1")
+    assert [e["id"] for e in data["contract_evidence"]] == ["a", "c", "d"]
+
+
 def chain(**more):
     x = {"supplier": {"id": "s1", "name": "Fjordby", "tier": "CRITICAL"}, "contracts": [{"key": "U-1"}], "in_force": True,
          "until": "2027-06-30", "ends_before": [{"key": "K-1"}], "subcontractors": [{"id": "s2", "name": "Klippe"}],
