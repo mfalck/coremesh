@@ -20,7 +20,6 @@ follow ISO 27001, and subcontractors run the operation. It can change, and nothi
 
 What a review of the four programs in December 2026 found is corrected. Left from it:
 
-- **CoreMesh 0.2.1 in the other three**, so that a text in their CSV files cannot become a formula in Danish Excel.
 - **CSV files that open in columns in Danish Excel.** It separates with `;`, and the files use `,`, so each row lands in one
   column. They must be imported with *Data*, *From text*.
 - **Risks that are only linked to a gap** in the report across the three programs. ContractMesh does not give that link to
