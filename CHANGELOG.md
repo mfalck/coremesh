@@ -8,6 +8,8 @@
   overview, requirements, controls and proof, subcontractors, findings and deadlines, and risks and the organisation. The
   contract and the period are chosen in one place. It only reads, has no database, and gives no score. See
   [docs/dashboard.md](docs/dashboard.md).
+- `coremesh.export.csv_text(..., danish_excel=True)`: CSV that opens in columns in a Danish Excel, separated with `;` and
+  with `1234,5`. Without it the text is as before.
 
 ## 0.2.2 - 2026-12-30
 

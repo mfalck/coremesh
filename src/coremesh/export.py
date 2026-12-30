@@ -4,6 +4,7 @@ import csv
 import datetime as dt
 import io
 import re
+from decimal import Decimal
 from typing import Any, Dict, Iterable, List
 
 FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
@@ -20,10 +21,21 @@ def cell(value: Any) -> str:
     return "'" + text if text.startswith(FORMULA_STARTS) else text
 
 
-def csv_text(rows: List[Dict[str, Any]], columns: Iterable[str]) -> str:
+def csv_text(rows: List[Dict[str, Any]], columns: Iterable[str], danish_excel: bool = False) -> str:
+    """
+    The rows as CSV. danish_excel: separated with ; and with 1234,5, since a Danish Excel puts each row of the other in
+    one column and reads 1.5 as a date. It needs a BOM first to show æøå: write the file as utf-8-sig.
+    """
     buffer = io.StringIO()
-    writer = csv.DictWriter(buffer, fieldnames=list(columns), extrasaction="ignore", lineterminator="\n")
+    writer = csv.DictWriter(buffer, fieldnames=list(columns), extrasaction="ignore", lineterminator="\n",
+                            delimiter=";" if danish_excel else ",")
     writer.writeheader()
     for row in rows:
-        writer.writerow({k: cell(v) for k, v in row.items()})
+        writer.writerow({k: _danish(v) if danish_excel else cell(v) for k, v in row.items()})
     return buffer.getvalue()
+
+
+def _danish(value: Any) -> str:
+    """A number as a Danish Excel reads it, also a negative one; anything else as cell()."""
+    number = isinstance(value, (int, float, Decimal)) and not isinstance(value, bool)
+    return str(value).replace(".", ",") if number else cell(value)
