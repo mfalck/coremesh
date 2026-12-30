@@ -12,6 +12,7 @@ Twelve things are wrong on purpose; exercise.da.md asks for them, and answers.da
 import datetime as dt
 import os
 import sys
+import warnings
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -502,13 +503,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(__doc__, file=sys.stderr)
         return 2
     folder = Path(args[0]).resolve()
-    make(folder)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")      # from the test client, for those who develop
+        make(folder)
     print(f"Made in {folder}: contractmesh.db, assurancemesh.db, riskmesh.json, riskmesh.toml and"
           " scanning-2.csv, which the exercise imports.")
-    print("Open them (each line in its own PowerShell window):")
-    for name in ("contractmesh", "assurancemesh"):
-        print(f"  $env:{name.upper()}_DB = '{folder / (name + '.db')}'; py -m {name}.cli gui --language da")
-    print(f"  py -m riskmesh --config '{folder / 'riskmesh.toml'}' gui")
+    start = Path(__file__).resolve().parents[2] / "tools" / "start_mesh.py"
+    print("Open all three (PowerShell):")
+    print(f"  & '{sys.executable}' '{start}' '{folder}' --cmd")
     return 0
 
 

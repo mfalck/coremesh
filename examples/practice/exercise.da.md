@@ -13,7 +13,7 @@ De tre programmer skal være installeret i samme Python. Lav eksemplet i en ny m
 py examples/practice/make_practice.py D:\oevelse
 ```
 
-Kommandoen skriver til sidst, hvordan du åbner de tre programmer. Brug et PowerShell-vindue til hvert. Vil du begynde
+Kommandoen skriver til sidst, hvordan du åbner de tre programmer. Lad PowerShell-vinduet stå åbent imens. Vil du begynde
 forfra, så lav eksemplet igen i en ny mappe.
 
 Programmerne starter på engelsk. Opgaverne bruger de danske navne: Vælg *Dansk* nederst til venstre i ContractMesh og
@@ -70,8 +70,8 @@ AssuranceMesh, og under *Help > Language…* i RiskMesh.
 ## 5. Hvad betyder det i kroner? (RiskMesh)
 
 1. Åbn **Tredjeparter**. Hvad siger programmet om Fjordby Drift?
-2. Åbn **Beslutninger**, og tryk **Før eller efter kontroller…**. De tre estimater er fra før kontrollerne. Hvad sker der
-   med tabet, når du svarer det?
+2. Tryk **Vis alle sider** nederst i menuen, åbn **Beslutninger**, og tryk **Før eller efter kontroller…**.
+   De tre estimater er fra før kontrollerne. Hvad sker der med tabet, når du svarer det?
 3. Åbn **Risici**, og find de to, der kommer fra Fjordby Drift. Hvilken koster mest i et gennemsnitligt år?
 4. Kontrollen DRI-02, Test af gendannelse, fejlede. Hvilken risiko virker den på, og bør skønnet ændres?
 
