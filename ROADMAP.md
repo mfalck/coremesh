@@ -1,6 +1,6 @@
 # Roadmap for the four Mesh programs
 
-As of 29 December 2026. One list for RiskMesh, ContractMesh, AssuranceMesh and CoreMesh, so that something is planned
+As of 30 December 2026. One list for RiskMesh, ContractMesh, AssuranceMesh and CoreMesh, so that something is planned
 in one place and built in the program that owns it ([who owns what](docs/architecture.md#2-who-owns-what)). How the
 risk calculation goes on is in [RiskMesh's own roadmap](https://github.com/mfalck/riskmesh/blob/main/ROADMAP.md).
 
@@ -18,6 +18,12 @@ follow ISO 27001, and subcontractors run the operation. It can change, and nothi
 
 ## Next
 
+- **Conclusions on controls in the risk figures** (being built in RiskMesh). RiskMesh reads whether a control is in place, its
+  tests and its findings, but not what AssuranceMesh concludes, so a control that does not work can still lower a risk. The
+  rule being built: it counts only while it is concluded effective, with exceptions that have a reason, a name and an end
+  date. [The architecture](docs/architecture.md#1-principles) says today that nothing is concluded across a boundary, and
+  will be changed together with it.
+
 What a review of the four programs in December 2026 found is corrected. Left from it:
 
 - **CSV files that open in columns in Danish Excel.** It separates with `;`, and the files use `,`, so each row lands in one
@@ -32,6 +38,7 @@ What a review of the four programs in December 2026 found is corrected. Left fro
 | Users with a password where there is no identity provider | RiskMesh has them. ContractMesh and AssuranceMesh have API tokens and single sign-on only |
 | Single sign-on against a real identity provider | Tested against a simulated one |
 | TLS with a real certificate | Described, with a proxy in front; not tried |
+| Who can read which customer | A token or sign-in in ContractMesh and AssuranceMesh has a role, but is not limited to a project or customer. On a shared server [each customer has databases of its own](https://github.com/mfalck/contractmesh/blob/main/docs/security.md#on-a-shared-server-a-database-for-each-customer). Limited tokens are designed, not built. In RiskMesh a token is for one workspace |
 | An independent penetration test | Not made. Needed before real customer data is kept on a shared server |
 | Encryption of the database and backups | Not built: use disk encryption. A design for RiskMesh is in its `docs/ENCRYPTION.md` |
 | Locked packages with checksums, and provenance of releases | RiskMesh locks all its packages. The other two pin CoreMesh only. No release has provenance |

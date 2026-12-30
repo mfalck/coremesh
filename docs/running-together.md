@@ -151,12 +151,20 @@ same `issuer|subject` in all three. Register ContractMesh and AssuranceMesh at t
 | A requirement, whether it is met, a gap, an activity | ContractMesh |
 | A risk, its estimate, its acceptance | RiskMesh |
 
+On a server that several people share, each customer has databases of its own: a token or a sign-in in ContractMesh and
+AssuranceMesh can read all of a database
+([the rule](https://github.com/mfalck/contractmesh/blob/main/docs/security.md#on-a-shared-server-a-database-for-each-customer)).
+
 ## When one is down
 
 The others go on with what they last read. `sync` fails and changes nothing, and an analysis request is kept in
 ContractMesh and can be sent again.
 
 ## What is not joined up yet
+
+- **What AssuranceMesh concludes about a control is not in RiskMesh's figures.** RiskMesh has whether the control is in place,
+  its tests and its findings. Until that is built, give a control that does not work a failure rate in RiskMesh, or say in
+  AssuranceMesh that it is not in place.
 
 See [architecture.md, section 8](architecture.md#8-not-built-and-not-decided).
 
