@@ -105,7 +105,9 @@ cd "$HOME\mesh"; .\venv\Scripts\python.exe coremesh\tools\start_mesh.py data
 ```
 
 1. Programmerne starter på engelsk. Vælg *Dansk* nederst til venstre i ContractMesh og AssuranceMesh, og under
-   *Help > Language…* i RiskMesh. De husker det. Opret så i RiskMesh en enhed under *Organisation*. Det er den, kontroller og services lægges i.
+   *Help > Language…* i RiskMesh. De husker det. Opret så i RiskMesh en enhed under *Organisation*. Det er den,
+   kontroller og services lægges i. Har du allerede lagt en kontrol ind, skriver vinduet `is new here: give the unit`.
+   Det er i orden: enheden får den i punkt 3.
 2. Luk alle tre programmer.
 3. Start igen med enhedens navn, og få samtidig en fil at dobbeltklikke på:
 
@@ -191,6 +193,8 @@ Luk programmerne, og start dem igen. Kontrollerne fra AssuranceMesh ligger nu i
 RiskMesh, i den enhed du oprettede på dag 1.
 
 ### Beskriv 2-3 risici
+
+Tryk først *Vis alle sider* nederst i menuen i RiskMesh. Ellers kan du ikke se *Analyse* og *Beslutninger*.
 
 Vælg *Risici > Ny risiko* i RiskMesh. Tag udgangspunkt i det, du
 manglede bevis for på dag 2 og 3.

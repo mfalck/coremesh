@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Corrected
+
+- The guide in Danish and the practice case were followed from an empty folder with the newest versions. They say that
+  *Analyse* and *Beslutninger* in RiskMesh are behind *Vis alle sider*, and `make_practice.py` ends with the one command
+  that opens all three programs.
+
 ## 0.2.1 - 2026-12-29
 
 ### Corrected
