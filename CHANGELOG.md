@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.2 - 2026-12-30
+
 ### Security
 
 - `coremesh.urls.without_password` also hides a password with characters that should have been escaped, and one given as a
