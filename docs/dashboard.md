@@ -10,7 +10,8 @@ py tools/mesh_dashboard.py D:\mesh-data
 - `--project P1`: needed when ContractMesh has more than one project.
 - `--contract K-1` and `--period 2026-Q4`: what to show first. Both can be changed on the page.
 - `--without-risks`: leaves RiskMesh out. It may then be open.
-- `--no-browser`: only prints the address.
+
+It opens in the browser. If you close the page, press Enter in the window you started it from to open it again.
 
 It is one dashboard with six views, so that the contract and the period are chosen in one place and the figures fit together:
 
@@ -41,7 +42,8 @@ Choose a unit to see its risks. The search is in all tables of the view.
 
 ## Who can see it
 
-The page is served on this computer only, at an address with a secret made for each run; it ends with Ctrl+C. It shows
+The page is served on this computer only, at an address with a secret made for each run. The
+address is not written in the window. It ends with Ctrl+C. It shows
 everything, also amounts and names, so it is for your own use. For a customer, make [a report](report.md) with `--contract`
 and `--without-risks`.
 

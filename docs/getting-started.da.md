@@ -271,7 +271,8 @@ cd "$HOME\mesh"; .\venv\Scripts\python.exe coremesh\tools\mesh_dashboard.py data
 
 Siden åbner i browseren og kan kun ses på din egen computer. Tallene er fra det
 tidspunkt, der står øverst; *Læs igen* henter nye. Er der flere projekter, så tilføj
-`--project` med projektets navn. Luk med Ctrl+C i vinduet, hvor du startede det.
+`--project` med projektets navn. I vinduet, hvor du startede det, åbner Enter siden
+igen, og Ctrl+C lukker den.
 
 ## Hent nye versioner
 

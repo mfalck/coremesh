@@ -201,6 +201,19 @@ def test_nothing_is_started_for_a_wrong_call(tmp_path, monkeypatch, capsys):
         assert board.main(call) == 1 and said in capsys.readouterr().err
 
 
+def test_the_address_goes_to_the_browser_and_not_to_the_window(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(mesh, "from_folder", lambda *a: data([risk("x1", "a", 10)], [unit("a")]))
+    monkeypatch.setattr(board.http.server.ThreadingHTTPServer, "serve_forever", lambda self: None)
+    opened = []
+    monkeypatch.setattr(board.webbrowser, "open", lambda address: opened.append(address) or True)
+    monkeypatch.setattr(sys, "stdin", [])
+    assert board.main([str(tmp_path)]) == 0 and len(opened) == 1
+    said = capsys.readouterr()
+    assert "open in the browser" in said.out and opened[0].split("/")[3] not in said.out + said.err
+    monkeypatch.setattr(board.webbrowser, "open", lambda address: False)
+    assert board.main([str(tmp_path)]) == 1 and "could not be opened" in capsys.readouterr().err
+
+
 @pytest.mark.skipif(not installed, reason="needs the three programs")
 def test_the_practice_case_from_the_folder_to_the_views(tmp_path):
     spec = importlib.util.spec_from_file_location("make_practice", ROOT / "examples" / "practice" / "make_practice.py")

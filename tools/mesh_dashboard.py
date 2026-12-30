@@ -560,7 +560,6 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--language", choices=sorted(TEXTS), default="en")
     p.add_argument("--without-risks", action="store_true", help="leave RiskMesh out; it may then be open")
     p.add_argument("--config", type=Path, help="RiskMesh's configuration, when the folder has more than one")
-    p.add_argument("--no-browser", action="store_true", help="only print the address")
     args = p.parse_args(argv)
     try:
         period = args.period or periods(dt.date.today())[0]
@@ -589,10 +588,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         board = Board(fetch, period, args.contract, args.language)
         board.status(period, args.contract or "")     # a contract that is not there is said now
         server, address = serve(board)
-        print(f"The dashboard: {address}\nThe address is for this run only. Close with Ctrl+C.", flush=True)
-        if not args.no_browser:
-            webbrowser.open(address)
+
+        def open_again() -> None:
+            for _ in sys.stdin:
+                webbrowser.open(address)
         try:
+            # the address has the secret, so it is given to the browser and never written in the window
+            if not webbrowser.open(address):
+                raise mesh.Stop("The browser could not be opened.")
+            print("The dashboard is open in the browser. Press Enter to open it again, Ctrl+C to close it.", flush=True)
+            threading.Thread(target=open_again, daemon=True).start()
             server.serve_forever()
         except KeyboardInterrupt:
             pass
