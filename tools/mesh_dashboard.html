@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesh</title>
+<style nonce="{{nonce}}">
+:root { color-scheme: light dark; --page: #f7f7f7; --surface: #fff; --ink: #191919; --dim: #595959; --line: #e2e2e2;
+  --accent: #1f5fae; --chosen: #e8f0fa; --good: #006c10; --warn: #8a5300; --bad: #b3261e; --unknown: #595959; --heat: 31, 95, 174; }
+@media (prefers-color-scheme: dark) { :root { --page: #111; --surface: #191919; --ink: #efefef; --dim: #a8a8a8; --line: #333;
+  --accent: #8ab8f0; --chosen: #1d2d42; --good: #53c556; --warn: #e8ac4a; --bad: #ff8a80; --unknown: #a8a8a8; --heat: 90, 150, 225; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.5 "Segoe UI", system-ui, sans-serif; }
+header, main, footer { max-width: 1360px; margin: 0 auto; padding: 16px 24px; }
+header { padding-bottom: 0; }
+h1 { font-size: 22px; font-weight: 600; margin: 0; }
+h2 { font-size: 16px; font-weight: 600; margin: 0; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 12px; }
+.dim { color: var(--dim); }
+select, input, button { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 6px 10px; }
+button { cursor: pointer; }
+button:disabled { cursor: wait; color: var(--dim); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input[type=search] { flex: 1 1 200px; max-width: 320px; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 16px; border-bottom: 1px solid var(--line); }
+nav button { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 8px 12px; }
+nav button[aria-current] { border-bottom-color: var(--accent); font-weight: 600; }
+#error { color: var(--bad); margin-top: 12px; white-space: pre-line; }
+#error:empty { display: none; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 16px 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; text-align: left;
+  display: flex; flex-direction: column; }
+button.card:hover { border-color: var(--accent); }
+.card b { font-size: 24px; font-weight: 600; line-height: 1.3; margin-top: auto; }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; margin: 16px 0; overflow-x: auto; }
+section > .bar { margin: 0; padding: 12px 14px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 8px 14px; border-top: 1px solid var(--line); white-space: pre-line;
+  overflow-wrap: anywhere; min-width: 90px; }
+th { font-weight: 600; color: var(--dim); overflow-wrap: normal; }
+.n { text-align: right; font-variant-numeric: tabular-nums; min-width: 70px; }
+td.n { white-space: nowrap; }
+td button { background: none; border: 0; padding: 0; color: var(--accent); text-align: left; text-decoration: underline; }
+tr.chosen { background: var(--chosen); }
+.good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); } .unknown { color: var(--unknown); }
+.grid { width: auto; margin: 0 14px 14px; }
+.grid th, .grid td { border: 0; min-width: 0; text-align: center; padding: 4px; }
+.grid td { width: 64px; height: 40px; vertical-align: middle; border: 2px solid var(--surface); border-radius: 6px; }
+.grid th { vertical-align: middle; font-weight: 400; }
+@media print { nav, .controls { display: none; } body { background: #fff; } section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="name">Mesh</h1>
+  <div class="bar controls">
+    <select id="contract"></select><select id="period"></select><input id="search" type="search">
+    <button id="again" type="button"></button><span id="at" class="dim" aria-live="polite"></span>
+  </div>
+  <div id="error" role="alert"></div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<footer class="dim"><div id="legend"></div><div id="remarks"></div></footer>
+<script nonce="{{nonce}}">
+"use strict";
+const $ = id => document.getElementById(id);
+const MARK = { good: "✓ ", warn: "! ", bad: "✕ ", unknown: "? " };
+let now = null, view = "overview", chosen = null;
+
+// every text is put in as text: what people have written in the programs is never read as HTML
+function make(kind, text, name) {
+  const e = document.createElement(kind);
+  if (text !== undefined && text !== null) e.textContent = text;
+  if (name) e.className = name;
+  return e;
+}
+const words = c => typeof c === "string" ? c : c.t;
+const marked = c => typeof c === "string" ? c : MARK[c.l] + c.t;
+
+function drawCard(c) {
+  const e = make(c.view ? "button" : "div", null, "card");
+  if (c.view) { e.type = "button"; e.onclick = () => show(c.view); }
+  e.append(make("span", c.label, "dim"), make("b", c.level && c.value !== "?" ? MARK[c.level] + c.value : c.value, c.level));
+  if (c.hint) e.append(make("span", c.hint, "dim"));
+  return e;
+}
+
+function drawTable(t) {
+  const box = make("section"), top = make("div", null, "bar"), find = $("search").value.trim().toLowerCase();
+  let rows = t.rows;
+  top.append(make("h2", t.title));
+  if (t.chosen && chosen) {
+    rows = rows.filter(r => r.in.includes(chosen.id));
+    const all = make("button", now.texts.show_all);
+    all.type = "button"; all.onclick = () => { chosen = null; draw(); };
+    top.append(make("span", now.texts.chosen.replace("{}", chosen.name)), all);
+  }
+  if (find) rows = rows.filter(r => r.cells.some(c => words(c).toLowerCase().includes(find)));
+  if (t.rows.length) top.append(make("span", now.texts.rows.replace("{}", rows.length === t.rows.length ? rows.length : rows.length + " / " + t.rows.length), "dim"));
+  box.append(top);
+  if (!t.rows.length) { top.append(make("span", t.empty, "dim")); return box; }
+  const table = make("table"), head = make("tr"), body = make("tbody"), thead = make("thead");
+  t.columns.forEach((c, i) => { const h = make("th", c, t.numbers.includes(i) ? "n" : ""); h.scope = "col"; head.append(h); });
+  for (const r of rows) {
+    const line = make("tr", null, r.pick && chosen && chosen.id === r.pick ? "chosen" : "");
+    r.cells.forEach((c, i) => {
+      const d = make("td", null, (t.numbers.includes(i) ? "n " : "") + (c.l || ""));
+      if (i === 0 && r.pick) {
+        const b = make("button", words(c));
+        b.type = "button"; b.setAttribute("aria-pressed", Boolean(chosen && chosen.id === r.pick));
+        b.onclick = () => { chosen = chosen && chosen.id === r.pick ? null : { id: r.pick, name: words(c) }; draw(); };
+        d.style.paddingLeft = 14 + 20 * r.depth + "px";
+        d.append(b);
+      } else d.textContent = marked(c);
+      line.append(d);
+    });
+    body.append(line);
+  }
+  thead.append(head); table.append(thead, body); box.append(table);
+  return box;
+}
+
+function drawMatrix(m) {
+  const box = make("section"), top = make("div", null, "bar"), table = make("table", null, "grid");
+  const most = Math.max(...m.cells.flat());
+  top.append(make("h2", m.title), make("span", m.hint, "dim"));
+  m.cells.forEach((line, i) => {
+    const tr = make("tr"), h = make("th", (i === 0 ? m.y + " " : "") + (5 - i));
+    h.scope = "row"; tr.append(h);
+    line.forEach((n, x) => {
+      const d = make("td", n || "");
+      d.style.background = `rgba(var(--heat), ${n ? 0.12 + 0.28 * n / most : 0.04})`;
+      d.title = `${m.y} ${5 - i}, ${m.x} ${x + 1}: ${n}`;
+      tr.append(d);
+    });
+    table.append(tr);
+  });
+  const foot = make("tr");
+  foot.append(make("th", m.x));
+  for (let x = 1; x < 6; x++) { const h = make("th", x); h.scope = "col"; foot.append(h); }
+  table.append(foot); box.append(top, table);
+  return box;
+}
+
+function draw() {
+  const v = now.views.find(x => x.key === view);
+  $("nav").replaceChildren(...now.views.map(x => {
+    const b = make("button", x.title);
+    b.type = "button"; b.onclick = () => show(x.key);
+    if (x.key === view) b.setAttribute("aria-current", "page");
+    return b;
+  }));
+  const cards = make("div", null, "cards");
+  cards.append(...v.cards.map(drawCard));
+  $("main").replaceChildren(make("div", v.about, "dim"), cards, ...v.tables.map(drawTable), ...(v.matrix ? [drawMatrix(v.matrix)] : []));
+}
+
+function show(key) { view = key; draw(); $("nav").querySelector("[aria-current]").focus({ preventScroll: true }); window.scrollTo(0, 0); }
+
+function options(select, items, value) {
+  select.replaceChildren(...items.map(([key, name]) => { const o = make("option", name); o.value = key; return o; }));
+  select.value = value;
+}
+
+async function load(method, path, query) {
+  $("error").textContent = "";
+  const again = $("again");
+  again.disabled = true;
+  if (now && method === "POST") again.textContent = now.texts.reading;
+  try {
+    const answer = await fetch(path + (query ? "?" + new URLSearchParams(query) : ""), { method });
+    const got = await answer.json();
+    if (!answer.ok) throw new Error(got.error);
+    now = got;
+    const t = now.texts;
+    document.title = now.project + " – " + t.title;
+    $("name").textContent = now.project;
+    options($("contract"), [["", t.all_contracts], ...now.contracts.map(c => [c.key, c.name])], now.contract);
+    options($("period"), now.periods.map(p => [p, p]), now.period);
+    $("contract").setAttribute("aria-label", t.contract); $("period").setAttribute("aria-label", t.period);
+    $("nav").setAttribute("aria-label", t.views);
+    $("search").placeholder = t.search; $("search").setAttribute("aria-label", t.search);
+    $("at").textContent = now.read_at; $("legend").textContent = t.legend;
+    $("remarks").replaceChildren(...now.remarks.map(r => make("div", r)));
+    draw();
+  } catch (e) {
+    $("error").textContent = (now ? now.texts.failed + "\n" : "") + e.message;
+    if (now) { $("contract").value = now.contract; $("period").value = now.period; }
+  }
+  again.disabled = false;
+  if (now) again.textContent = now.texts.again;
+}
+const query = () => ({ contract: $("contract").value, period: $("period").value });
+$("contract").onchange = $("period").onchange = () => load("GET", "status", query());
+$("again").onclick = () => load("POST", "read", query());
+$("search").oninput = () => draw();
+load("GET", "status");
+</script>
+</body>
+</html>

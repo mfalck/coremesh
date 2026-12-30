@@ -48,6 +48,11 @@ folder above a clone called `riskmesh`: Python then takes that folder for the pr
 `tools/mesh_report.py` makes one report from the three: requirements, controls, proof for a period, findings and risks.
 See [report.md](report.md).
 
+## One dashboard
+
+`tools/mesh_dashboard.py` shows the status across the three in the browser, also risks per unit of the organisation. See
+[dashboard.md](dashboard.md).
+
 ## Set up
 
 On one computer, with a Python environment for each program. The addresses are the defaults. Between computers, use
