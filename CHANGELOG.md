@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Security
+
+- `coremesh.urls.without_password` also hides a password with characters that should have been escaped, and one given as a
+  setting (`?password=...`, `password=...`).
+- `start_mesh.py` asks the programs on this computer directly, also where a proxy is set for the network. It could not start
+  there before.
+- `mesh_report.py --contract` leaves out proof that belongs to other contracts, and counts open findings on other controls on
+  the screen instead of listing them: both can be about another customer. It says when the report has risks and amounts.
+
 ### Corrected
 
 - The guide in Danish and the practice case were followed from an empty folder with the newest versions. They say that

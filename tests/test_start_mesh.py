@@ -1,8 +1,10 @@
 """The one start command. What needs the three programs is skipped where they are not installed (as in CI)."""
 
 import importlib.util
+import os
 import socket
 import sqlite3
+import subprocess
 import sys
 from pathlib import Path
 
@@ -68,6 +70,25 @@ def test_a_server_that_stops_at_once_is_said(tmp_path, monkeypatch):
     with pytest.raises(start.Stop, match="did not start"):
         start.wait_for("contractmesh", 1, server, tmp_path)
     assert b"broken" in (tmp_path / "contractmesh.log").read_bytes()
+
+
+def test_a_proxy_for_the_network_is_not_asked_about_this_computer(tmp_path):
+    """The proxy is one that answers nothing, so the program is only found when it is asked directly."""
+    code = f"""if True:
+        import http.server, sys, threading; from pathlib import Path
+        sys.path.insert(0, {str(SCRIPT.parent)!r}); import start_mesh
+        class Ok(http.server.BaseHTTPRequestHandler):
+            def do_GET(self): self.send_response(200); self.end_headers()
+            def log_message(self, *a): pass
+        server = http.server.HTTPServer(("127.0.0.1", 0), Ok)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        class Running:
+            def poll(self): return None
+        start_mesh.wait_for("contractmesh", server.server_port, Running(), Path("."), 3); print("found")"""
+    env = {k: v for k, v in os.environ.items() if k.lower() not in ("no_proxy", "http_proxy")}
+    out = subprocess.run([sys.executable, "-c", code], env={**env, "HTTP_PROXY": "http://127.0.0.1:9"},
+                         capture_output=True, text=True)
+    assert out.stdout.strip() == "found", out.stderr
 
 
 def test_the_double_click_file_works_from_its_own_folder(tmp_path):
