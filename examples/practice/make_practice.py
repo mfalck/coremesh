@@ -6,7 +6,7 @@ a pension company under DORA, its IT supplier (you), and the two subcontractors 
 
 Needs the three programs installed in the same Python. Writes only to the folder given, which must be new or empty.
 Everything in it is invented: names, companies, contracts and amounts. Dates are counted from the day it is run.
-Twelve things are wrong on purpose; exercise.da.md asks for them, and answers.da.md has them.
+Fifteen things are wrong on purpose; exercise.da.md asks for them, and answers.da.md has them.
 """
 
 import datetime as dt

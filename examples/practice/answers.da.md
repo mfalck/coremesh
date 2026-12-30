@@ -43,9 +43,22 @@ De femten ting, der er galt, og hvor de kan ses. Vurderingerne er forslag; andre
 - **Kontrakten med Fjordby Drift slutter før kundens.** Den skal forlænges i tide, eller exitplanen skal være klar.
 - **Erklæringen kræver noget af jer selv:** I skal gennemgå egne brugeres adgange. Det er kontrollen ADG-02. Den
   mangler bevis for det seneste halvår (nr. 11), og der er ikke konkluderet på, om den virker.
-- **Før eller efter kontroller:** Når du svarer *Før kontrollerne* for alle tre risici, falder det forventede tab fra cirka
-  507.000 til cirka 256.000 kr. om året. Tallet bygger på, at kontrollerne virker, som I har skrevet. To af dem har
-  problemer (nr. 1 og 6), så det er et bedste bud, ikke et bevis.
-- **DRI-02** virker på "Langt nedbrud hos underleverandør". Den er sat til at fjerne 40 % af tabet ved et nedbrud. Når
-  gendannelsen tager 11 timer, er det svært at forsvare; prøv at sætte den ned, og se, hvad tallet bliver.
+- **Før eller efter kontroller:** Når du svarer *Før kontrollerne* for alle tre risici, bliver det forventede tab stående på
+  cirka 509.000 kr. om året. En kontrol fra AssuranceMesh tæller først, når den er konkluderet effektiv, og det er ingen af
+  de fire, der er knyttet til risiciene.
+- **Ikke konkluderet effektive:** Hvis alle fire virkede, ville tabet være cirka 252.000 kr. lavere om året. Det er
+  manglende bevis, ikke en ny risiko:
+
+  | Kontrol | Hvorfor den tæller 0 % | Lavere tab, hvis den virkede |
+  |---|---|---|
+  | ADG-01 og HAE-01 | Ingen har vurderet, om de virker over tid | 117.000 kr. |
+  | DRI-02 | En test er fejlet, siden den blev vurderet (nr. 1) | 91.000 kr. |
+  | DRI-03 | Den virker kun delvist (nr. 6) | 63.000 kr. |
+
+- **DRI-02** virker på "Langt nedbrud hos underleverandør". Den er sat til at fjerne 40 % af tabet ved et nedbrud, men
+  tæller ikke, så længe den fejlede test er den nyeste viden. Den tæller igen, når en ny test er bestået, og du har
+  vurderet kontrollen på ny. Du behøver ikke selv sætte skønnet ned.
+- **HAE-01:** Når den er testet og vurderet, falder tabet fra cirka 509.000 til cirka 455.000 kr. om året. Den tester kun
+  jeres egen del: Fjordby Drift har stadig 24 timer (nr. 4). Den udføres løbende, så beviset må højst være 90 dage gammelt.
+  Derefter tæller den 0 % igen, til der er et nyere.
 - **Kroner:** Beløbene er opdigtede. Brug dem til at øve dig i at sammenligne, ikke som pejlemærke for din egen kunde.

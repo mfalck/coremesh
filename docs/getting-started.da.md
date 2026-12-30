@@ -158,6 +158,11 @@ selv: det viser, hvad du mangler at spørge om.
 Skriv perioden på hvert bevis og hver test. Så viser *Kræver handling*, hvilke måneder,
 kvartaler eller år der mangler dokumentation, regnet fra den dag kontrollen kom på plads.
 
+**Det betyder noget for tallene i RiskMesh:** En kontrol mindsker først en risiko, når du har vurderet, at
+den virker over tid. En konklusion gælder i højst et år. Udføres kontrollen mindst hver måned, må det
+seneste bevis desuden højst være 90 dage gammelt, og ved kvartalsvise kontroller 185 dage. Ellers tæller
+den 0 %, til der er nyt.
+
 **Færdig, når** du kan sige, hvilke kontroller der mangler bevis.
 
 ## Dag 3: Forbind krav og kontroller
@@ -207,10 +212,13 @@ manglede bevis for på dag 2 og 3.
    hændelserne eller tabet de fjerner.
 5. Programmet spørger, om dit estimat er fra **før** kontrollerne eller **med dem på plads**.
    Svar *Før kontrollerne*, hvis du har vurderet risikoen, som om de ikke fandtes. Så regnes
-   deres virkning med. Indtil du svarer, er den ikke med i tallene. Du kan svare senere på
-   siden *Beslutninger* med *Før eller efter kontroller…*.
-6. Vælg *Analyse > Kør*.
-7. Skal andre læse listen, så vælg *Risikoregister…* på siden *Risici*. Du får et
+   virkningen med af de kontroller, der er konkluderet effektive. Indtil du svarer, er den ikke
+   med i tallene. Du kan svare senere på siden *Beslutninger* med *Før eller efter kontroller…*.
+6. Tryk *Ikke konkluderet effektive…* på siden *Kontroller*. Den viser de kontroller, der tæller
+   0 %, hvorfor, og hvor meget lavere tabet ville være, hvis de virkede. I starten er det
+   normalt de fleste: det er manglende bevis, ikke en ny risiko.
+7. Vælg *Analyse > Kør*.
+8. Skal andre læse listen, så vælg *Risikoregister…* på siden *Risici*. Du får et
    Excel-ark med ejer, kontroller og tal. Det er kun til læsning og er internt.
    Til kunden er der *Tredjeparter > Kunderapport…* i Word. Læs den, før du sender den.
 

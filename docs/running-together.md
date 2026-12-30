@@ -21,8 +21,9 @@ Each program works alone. Together they divide the work like this:
    method, version and run    <---------------------------------------
 ```
 
-Nothing is concluded across a boundary. A failed test flags a conclusion in ContractMesh and changes none, and a
-sync moves no risk's figures in RiskMesh.
+Nothing is concluded across a boundary. A failed test flags a conclusion in ContractMesh and changes none. RiskMesh
+counts a control's effect only while AssuranceMesh concludes that it works, so a sync can move a risk's figures.
+`riskmesh sync --preview` shows which controls and risks first, and changes nothing.
 
 ## The short way: one person, one computer
 
@@ -167,9 +168,10 @@ ContractMesh and can be sent again.
 
 ## What is not joined up yet
 
-- **What AssuranceMesh concludes about a control is in RiskMesh's figures from RiskMesh 1.1.** Before that RiskMesh has
-  whether the control is in place, its tests and its findings: give a control that does not work a failure rate in
-  RiskMesh, or say in AssuranceMesh that it is not in place.
+- **What AssuranceMesh concludes about a control is in RiskMesh's figures from RiskMesh 1.1.** One that is not assessed,
+  works only in part, has failed a test since, or has no recent proof counts 0%, and RiskMesh says why. Before
+  that RiskMesh has whether the control is in place, its tests and its findings: give a control that does not work a
+  failure rate in RiskMesh, or say in AssuranceMesh that it is not in place.
 - **Estimates after controls entered by hand do not follow the conclusions.** RiskMesh names them; assess those risks again.
 
 See [architecture.md, section 8](architecture.md#8-not-built-and-not-decided).

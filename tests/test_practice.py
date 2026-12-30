@@ -110,6 +110,40 @@ def test_the_risk_side_has_its_faults(case):
     assert len(risks) == 3 and all(r["mean"] > 0 for r in risks)
 
 
+def test_a_control_counts_once_it_is_concluded_to_work(tmp_path):
+    """Part 5 and 6 of the exercise, and the amounts its answers give."""
+    import riskmesh.services.integration as integration
+    from assurancemesh.api import create_app
+    from starlette.testclient import TestClient
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        module = load()
+        made = module.make(tmp_path / "case")
+        am, rm = made["am"], made["rm"]
+        clients = {"AssuranceMesh": TestClient(create_app(am, open_without_token=True), "http://localhost")}
+
+    def loss():
+        return sum(r["mean"] for r in rm.simulation_report(engine="monte_carlo")["risks"])
+    before = loss()
+    asked = rm.uncounted_controls()
+    assert len(asked) == 3
+    for x in asked:
+        rm.count_controls(x["risk_id"])
+    assert loss() == pytest.approx(before) == pytest.approx(509_000, rel=0.02)
+    shown = rm.unproven_effects()
+    assert {c["name"].split()[0]: c["state"] for c in shown["controls"]} == {
+        "ADG-01": "unassessed", "HAE-01": "unassessed", "DRI-02": "stale", "DRI-03": "partly_effective"}
+    worth = {x["state"]: x["lower"] for x in shown["if_they_work"]["by_state"]}
+    assert worth == pytest.approx({"unassessed": 117_000, "stale": 91_000, "partly_effective": 63_000}, rel=0.03)
+    assert shown["if_they_work"]["lower"] == pytest.approx(252_000, rel=0.02)
+
+    control, = [c for c in am.controls() if c.key == "HAE-01"]
+    test = am.record_test(control.id, "INSPECTION", "PASSED", module.ME, performed_on=module.TODAY, sample_size=1)
+    am.assess(control.id, "OPERATING_EFFECTIVENESS", "EFFECTIVE", "Øvelsen", module.ME, test_ids=[test.id])
+    integration.sync(rm, None, "http://localhost", clients=clients)
+    assert loss() == pytest.approx(455_000, rel=0.02)
+
+
 def test_the_next_scan_changes_the_answer(tmp_path):
     from assurancemesh import read_scan
     with warnings.catch_warnings():
