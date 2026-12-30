@@ -162,14 +162,22 @@ def test_a_finding_on_nothing_in_the_report_is_not_left_out():
     assert [f["key"] for f in mesh.build(case(findings=[other]), Q4, TODAY)["other_findings"]] == ["F-9"]
 
 
-def test_a_report_on_one_contract_does_not_list_what_others_have():
+@pytest.mark.parametrize("kind", [".docx", ".xlsx"])
+def test_a_report_on_one_contract_does_not_list_what_others_have(kind):
+    if kind == ".xlsx":
+        pytest.importorskip("openpyxl")
+
+    def text(report):
+        with zipfile.ZipFile(io.BytesIO(mesh.files.WRITERS[kind](report, "en"))) as z:
+            return "".join(z.read(n).decode("utf-8") for n in z.namelist() if n.endswith(".xml"))
     other = {"id": "f9", "key": "F-9", "title": "Hole at B", "severity": "HIGH", "owner": None, "due": None,
              "state": "OPEN", "control_id": "another"}
-    data = {**case(findings=[other]), "contract": {"id": "k", "key": "K-1", "name": "A"}}
+    data = case(findings=[other])
+    assert "Hole at B" in text(mesh.build(data, Q4, TODAY))      # in the report on everything
+    data["contract"] = {"id": "k", "key": "K-1", "name": "A"}
     report = mesh.build(data, Q4, TODAY)
     assert report["other_findings"] == [] and report["left_out"] == 1
-    for write in mesh.files.WRITERS.values():
-        assert "Hole at B" not in str(write(report, "en"))
+    assert "Hole at B" not in text(report)
 
 
 def test_proof_of_another_contract_is_not_read_into_the_report():
