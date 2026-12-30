@@ -18,11 +18,9 @@ follow ISO 27001, and subcontractors run the operation. It can change, and nothi
 
 ## Next
 
-- **Conclusions on controls in the risk figures** (being built in RiskMesh). RiskMesh reads whether a control is in place, its
-  tests and its findings, but not what AssuranceMesh concludes, so a control that does not work can still lower a risk. The
-  rule being built: it counts only while it is concluded effective, with exceptions that have a reason, a name and an end
-  date. [The architecture](docs/architecture.md#1-principles) says today that nothing is concluded across a boundary, and
-  will be changed together with it.
+- **Conclusions on controls in the risk figures** (built in RiskMesh, not released yet). A control counts only while
+  AssuranceMesh concludes that it works, with exceptions that have a reason, a name and an end date
+  ([the architecture](docs/architecture.md#1-principles)).
 
 What a review of the four programs in December 2026 found is corrected. Left from it:
 

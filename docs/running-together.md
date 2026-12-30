@@ -167,9 +167,10 @@ ContractMesh and can be sent again.
 
 ## What is not joined up yet
 
-- **What AssuranceMesh concludes about a control is not in RiskMesh's figures.** RiskMesh has whether the control is in place,
-  its tests and its findings. Until that is built, give a control that does not work a failure rate in RiskMesh, or say in
-  AssuranceMesh that it is not in place.
+- **What AssuranceMesh concludes about a control is in RiskMesh's figures from RiskMesh 1.1.** Before that RiskMesh has
+  whether the control is in place, its tests and its findings: give a control that does not work a failure rate in
+  RiskMesh, or say in AssuranceMesh that it is not in place.
+- **Estimates after controls entered by hand do not follow the conclusions.** RiskMesh names them; assess those risks again.
 
 See [architecture.md, section 8](architecture.md#8-not-built-and-not-decided).
 
