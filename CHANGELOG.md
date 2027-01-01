@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.3 - 2027-01-01
+
 ### Added
 
 - `tools/mesh_dashboard.py`: one dashboard across the three programs, in the browser on one's own computer. It has six views:
